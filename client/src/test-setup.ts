@@ -35,3 +35,11 @@ if (typeof Element.prototype.animate !== "function") {
     return animation as unknown as Animation;
   };
 }
+
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
