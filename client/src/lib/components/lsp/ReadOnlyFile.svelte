@@ -116,13 +116,13 @@
     {:else if viewer.status === "error"}
       <p class="px-4 py-3 text-sm text-destructive" role="alert">{viewer.message}</p>
     {:else if view}
-      <div bind:this={body} class="min-h-0 flex-1 overflow-auto py-2 font-mono text-[13px] leading-6" data-viewer-body>
+      <div bind:this={body} class="file-code min-h-0 flex-1 overflow-auto py-2" data-viewer-body>
         {#if view.first > 1}<p class="px-4 pb-1 text-xs text-dim">Lines 1 to {view.first - 1} are not shown ({VIEWER_WINDOW_LINES} lines around the target are).</p>{/if}
         {#each view.lines as text, i (i)}
           {@const number = view.first + i}
           {@const target = number === viewer.target.line}
           <div class="flex {target ? 'bg-surface-2 shadow-[inset_3px_0_0_var(--cursor)]' : ''}" data-line={number} data-target-line={target ? "" : undefined}>
-            <span class="w-14 shrink-0 select-none pr-3 text-right text-dim">{number}</span>
+            <span class="w-14 shrink-0 select-none pr-3 text-right text-[12px] text-dim">{number}</span>
             <span class="whitespace-pre pr-4 text-text" data-lsp-path={askPath} data-lsp-side={askPath ? askSide : undefined} data-lsp-line={askPath ? number : undefined}>{@html html?.[i] ?? escapeHtml(text)}</span>
           </div>
         {/each}

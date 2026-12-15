@@ -1,7 +1,6 @@
 import type { DiffFile } from "$types";
 
-// diff rows render at ~13px * 1.5 line-height; used to size lazy placeholders.
-export const ROW_HEIGHT = 19;
+export const ROW_HEIGHT = 21;
 // files bigger than this are hidden behind a manual "Load diff" gate.
 export const GIANT_FILE_LINES = 2000;
 

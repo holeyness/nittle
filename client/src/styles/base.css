@@ -33,7 +33,7 @@ pre {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 32%, transparent);
+  background: var(--selection);
   color: var(--text);
 }
 

@@ -1,35 +1,36 @@
-/* D5 blended-indigo semantic tokens — the single color source of truth (docs/nittle/design.md).
+/* D5 semantic tokens — the single color source of truth (docs/nittle/design.md).
    dark is the default; light applies on an explicit choice or the OS preference when unforced.
    tailwind + shadcn tokens alias these in app.css; nothing defines a parallel palette. */
 
 :root,
 :root[data-theme="dark"] {
-  --bg: #0b0e16;
-  --surface: #141826;
-  --surface-2: #1b2133;
-  --border: #29304a;
-  --divider: #1c2233;
-  --text: #e4e7f0;
-  --muted: #8c93ab;
-  --dim: #5c6480;
-  --accent: #6f82f0;
-  --accent-hover: #8496f4;
-  --focus: #93a2f5;
-  --cursor: #8496f4; /* keyboard line cursor: 4.1:1 or better on every row background */
-  --on-accent: #ffffff;
+  --bg: #060b16;
+  --surface: #080e1c;
+  --surface-2: #151b29;
+  --border: #363b48;
+  --divider: #212734;
+  --text: #eef0f9;
+  --muted: #aeb1bb;
+  --dim: #80848f;
+  --accent: #00daef;
+  --accent-hover: #33e1f2;
+  --focus: var(--accent);
+  --cursor: var(--accent);
+  --on-accent: #090d12;
+  --selection: #055566;
 
-  --add-bg: #14271f;
-  --add-gutter: #1e4234;
-  --add-text: #74dba6;
-  --add-inline: #2c6349;
-  --del-bg: #2a1a20;
-  --del-gutter: #46242c;
-  --del-text: #ef8e8e;
-  --del-inline: #46242c; /* design.md omits dark del-inline; reuse the gutter tone */
-  --mod-badge-bg: #33301a;
-  --mod-badge-text: #e4c55e;
-  --ren-badge-bg: #26304a;
-  --ren-badge-text: #98a6f0;
+  --add-bg: #0d1e28;
+  --add-gutter: #14383b;
+  --add-text: #4bf3c8;
+  --add-inline: #163c3f;
+  --del-bg: #171120;
+  --del-gutter: #311b2c;
+  --del-text: #f06788;
+  --del-inline: #331628;
+  --mod-badge-bg: #13263c;
+  --mod-badge-text: #54b9ff;
+  --ren-badge-bg: #2d2c2e;
+  --ren-badge-text: #ffd493;
 }
 
 :root[data-theme="light"] {
@@ -46,6 +47,7 @@
   --focus: #4e63d9;
   --cursor: #4053c1;
   --on-accent: #ffffff;
+  --selection: color-mix(in srgb, var(--accent) 32%, transparent);
 
   --add-bg: #e8f7ef;
   --add-gutter: #caead8;
@@ -76,6 +78,7 @@
     --focus: #4e63d9;
     --cursor: #4053c1;
     --on-accent: #ffffff;
+    --selection: color-mix(in srgb, var(--accent) 32%, transparent);
 
     --add-bg: #e8f7ef;
     --add-gutter: #caead8;
@@ -96,6 +99,6 @@
   /* typography (docs/nittle/design.md) — serif reads, sans controls, mono coordinates */
   --ff-serif: "Source Serif 4", ui-serif, Georgia, serif;
   --ff-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --ff-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --ff-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --radius: 7px; /* app control radius */
 }

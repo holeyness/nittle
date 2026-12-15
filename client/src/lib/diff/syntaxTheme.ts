@@ -18,7 +18,7 @@ export const SYNTAX_THEME: ThemeRegistration = {
     rule(["keyword.operator"], INHERIT),
     rule(["string", "string.regexp", "markup.inline.raw"], "var(--syn-string)"),
     rule(["constant.numeric", "constant.language", "constant.character", "support.constant"], "var(--syn-number)"),
-    rule(["comment", "punctuation.definition.comment"], "var(--syn-comment)", "italic"),
+    rule(["comment", "punctuation.definition.comment"], "var(--syn-comment)"),
     rule(["entity.name.function", "support.function", "meta.function-call entity.name.function", "markup.heading"], "var(--syn-func)"),
     rule(["entity.other.attribute-name", "variable.other.property", "support.type.property-name", "meta.object-literal.key", "variable.parameter"], "var(--syn-attr)"),
     rule(["entity.name.type", "entity.name.class", "entity.other.inherited-class", "support.type", "support.class", "entity.name.namespace"], "var(--syn-type)"),

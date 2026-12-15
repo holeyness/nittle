@@ -9,13 +9,21 @@
   overflow-wrap: anywhere;
 }
 
+.diff-table,
+.split-diff,
+.file-code {
+  font: 14px/21px var(--ff-mono);
+  font-variant-ligatures: none;
+}
+.diff-table .lineno,
+.split-line .lineno {
+  font-size: 12px;
+}
+
 /* unified diff table */
 .diff-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--ff-mono);
-  font-size: 13px;
-  line-height: 1.5;
 }
 .diff-table .lineno {
   user-select: none;
@@ -36,6 +44,10 @@
   user-select: none;
   color: var(--dim);
   padding-right: 4px;
+}
+.row-addition,
+.row-deletion {
+  --syn-comment: var(--syn-changed-comment);
 }
 .row-addition {
   background: var(--add-bg);
@@ -280,24 +292,26 @@ body.selecting {
   background: var(--del-inline);
 }
 
-/* syntax palette — indigo-leaning, tuned to the D5 surfaces */
+/* Houston */
 :root,
 :root[data-theme="dark"] {
-  --syn-keyword: #9aa8f6;
-  --syn-string: #86d6ac;
-  --syn-number: #e4c55e;
-  --syn-comment: #616a86;
-  --syn-func: #8fb8f2;
-  --syn-attr: #93a2f5;
-  --syn-type: #6fc7cf;
-  --syn-tag: #ef9aa0;
-  --syn-meta: #8c93ab;
+  --syn-keyword: #54b9ff;
+  --syn-string: #ffd493;
+  --syn-number: #ffd493;
+  --syn-comment: #9296a0;
+  --syn-changed-comment: #a8abb3;
+  --syn-func: #00daef;
+  --syn-attr: #4bf3c8;
+  --syn-type: #acafff;
+  --syn-tag: #54b9ff;
+  --syn-meta: #acafff;
 }
 :root[data-theme="light"] {
   --syn-keyword: #4e63d9;
   --syn-string: #1f6b45;
   --syn-number: #8a5a13;
   --syn-comment: #8b90a3;
+  --syn-changed-comment: var(--syn-comment);
   --syn-func: #3a52c0;
   --syn-attr: #4456b1;
   --syn-type: #1f6f7a;
@@ -310,6 +324,7 @@ body.selecting {
     --syn-string: #1f6b45;
     --syn-number: #8a5a13;
     --syn-comment: #8b90a3;
+    --syn-changed-comment: var(--syn-comment);
     --syn-func: #3a52c0;
     --syn-attr: #4456b1;
     --syn-type: #1f6f7a;

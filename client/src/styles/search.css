@@ -2,9 +2,9 @@
 
 :root,
 :root[data-theme="dark"] {
-  --match-bg: #5f4f17;
-  --match-active-bg: #8d7220;
-  --match-edge: #e4c55e;
+  --match-bg: #6a5620;
+  --match-active-bg: #9c7a12;
+  --match-edge: #ffd493;
 }
 :root[data-theme="light"] {
   --match-bg: #f7e58f;
@@ -31,4 +31,10 @@
 }
 .sm-active * {
   color: inherit;
+}
+:root[data-theme="dark"] .sm {
+  color: var(--text);
+}
+:root[data-theme="dark"] .sm-active {
+  color: var(--bg);
 }
