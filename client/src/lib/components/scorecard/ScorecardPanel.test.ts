@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/sve
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DiffResult, FileAnalysis, ReviewScorecard } from "$types";
 import App from "../../../App.svelte";
-import { WHATS_NEW } from "$lib/whatsNew";
 
 const diff: DiffResult = {
   ref: "feature/x",
@@ -40,7 +39,6 @@ function stubApi(card: ReviewScorecard | null) {
     const path = String(input);
     if (path === "/api/diff") return json(diff);
     if (path === "/api/scorecard") return card ? json(card) : json({ error: "no" }, 404);
-    if (path === "/api/state") return json({ seenVersion: WHATS_NEW.version });
     if (path === "/api/comments") return json({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] });
     return json({}, 404);
   }));

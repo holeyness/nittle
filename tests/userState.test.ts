@@ -17,32 +17,16 @@ describe("userState", () => {
     expect(readUserState(home)).toEqual({});
   });
 
-  it("creates ~/.nittle for a fresh home and round-trips the seen version", () => {
-    writeUserState({ seenVersion: "0.9.0" }, home);
+  it("creates ~/.nittle for a fresh home and round-trips a value", () => {
+    writeUserState({ lspOverrides: { go: "gopls" } }, home);
     expect(existsSync(join(home, ".nittle", "state.json"))).toBe(true);
-    expect(existsSync(join(home, ".diffle"))).toBe(false);
-    expect(readUserState(home).seenVersion).toBe("0.9.0");
-  });
-
-  it("keeps using a legacy ~/.diffle when it exists and ~/.nittle does not", () => {
-    mkdirSync(join(home, ".diffle"), { recursive: true });
-    writeUserState({ seenVersion: "1.2.3" }, home);
-    expect(existsSync(join(home, ".diffle", "state.json"))).toBe(true);
-    expect(existsSync(join(home, ".nittle"))).toBe(false);
-    expect(readUserState(home).seenVersion).toBe("1.2.3");
-  });
-
-  it("merges patches instead of clobbering the whole file", () => {
-    writeUserState({ seenVersion: "0.9.0" }, home);
-    const merged = writeUserState({ seenVersion: "1.0.0" }, home);
-    expect(merged.seenVersion).toBe("1.0.0");
-    expect(readUserState(home).seenVersion).toBe("1.0.0");
+    expect(readUserState(home).lspOverrides).toEqual({ go: "gopls" });
   });
 
   it("recovers from an unparseable file as empty state", () => {
     const { writeFileSync, mkdirSync } = require("node:fs");
-    mkdirSync(join(home, ".diffle"), { recursive: true });
-    writeFileSync(join(home, ".diffle", "state.json"), "{ not json");
+    mkdirSync(join(home, ".nittle"), { recursive: true });
+    writeFileSync(join(home, ".nittle", "state.json"), "{ not json");
     expect(readUserState(home)).toEqual({});
   });
 });

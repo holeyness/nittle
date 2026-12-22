@@ -74,7 +74,6 @@ export function launchReview(input: ReviewLaunchInput): ReviewLaunch {
     ...loaded,
     cwd,
     assets,
-    productRoot: input.productRoot,
     served: false,
     diffFull: true,
     activeSpec: storedSpec,

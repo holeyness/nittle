@@ -2,7 +2,6 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMPILE_FLAGS } from "../scripts/compileFlags";
-import { childCommand } from "../src/core/completionHook";
 import { tempDir } from "./helpers/fakeLspPool";
 
 const ROOT = join(import.meta.dir, "..");
@@ -15,14 +14,13 @@ const SOURCE_SCRIPTS: Record<string, string> = {
   start: "bun run client:build && bun --no-env-file --config=bunfig.toml src/index.ts",
   preview: "bun run client:build && bun --no-env-file --config=bunfig.toml src/index.ts",
   dev: "bun --no-env-file --config=bunfig.toml scripts/dev.ts",
-  "mcp:serve": "bun --no-env-file --config=bunfig.toml src/mcp/index.ts",
 };
-const SHEBANG_ENTRYPOINTS = ["src/index.ts", "src/mcp/index.ts", "scripts/dev.ts"];
+const SHEBANG_ENTRYPOINTS = ["src/index.ts", "scripts/dev.ts"];
 
 describe("nittle never loads .env from the repository under review", () => {
-  it("both build scripts compile with the shared no-dotenv flags", () => {
+  it("the build script compiles with the shared no-dotenv flags", () => {
     expect(COMPILE_FLAGS).toEqual(["--compile", "--no-compile-autoload-dotenv", "--no-compile-autoload-bunfig", "--no-compile-autoload-tsconfig", "--no-compile-autoload-package-json"]);
-    for (const script of ["scripts/build-binary.ts", "scripts/build-release.ts"]) {
+    for (const script of ["scripts/build-binary.ts"]) {
       expect(read(script), script).toContain("...COMPILE_FLAGS");
       expect(read(script), script).not.toMatch(/"--compile"/);
     }
@@ -45,11 +43,6 @@ describe("nittle never loads .env from the repository under review", () => {
       expect(read(file).split(/\r?\n/)[0]).toBe(NO_ENV_SHEBANG);
     });
   }
-
-  it("the source-mode completion hook child starts with --no-env-file right after the runtime", () => {
-    const command = childCommand(join(ROOT), "r1");
-    expect(command).toEqual([process.execPath, "--no-env-file", `--config=${join(ROOT, "bunfig.toml")}`, join(ROOT, "src", "index.ts"), "--review-id", "r1"]);
-  });
 
   it("the dev launcher starts its backend protected too", () => {
     expect(read("scripts/dev.ts")).toContain('spawn("bun", ["--no-env-file", `--config=${join(ROOT, "bunfig.toml")}`, join(ROOT, "src", "index.ts")');

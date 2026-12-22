@@ -14,27 +14,7 @@ Agents write code faster than I can read it, and the terminal is a bad place to 
 
 ## Install
 
-You need `git` on your `PATH`. Nothing else: no Node, no checkout.
-
-macOS and Linux:
-
-```sh
-curl -fsSL https://nittle.dev/install | sh
-```
-
-Windows needs PowerShell 7 (`pwsh`). Windows PowerShell 5.1 won't work, and `winget install --id Microsoft.PowerShell --source winget` gets you `pwsh`:
-
-```powershell
-pwsh -c "irm https://nittle.dev/install.ps1 | iex"
-```
-
-The installer downloads the binary for your OS and arch, checks its SHA-256 against the release's `checksums.txt`, and puts it in `~/.nittle/bin`. Then wire nittle into your agents:
-
-```sh
-nittle setup
-```
-
-`setup` finds the agents you have installed (Claude Code, Codex, Cursor, Gemini CLI, VS Code, Windsurf, OpenCode, Zed, GitHub Copilot CLI), shows what it will write, and asks before it writes anything. `nittle setup --remove` undoes it. Custom locations, uninstall and building from source are in the [installation guide](https://nittle.dev/getting-started/installation/).
+This fork is built locally; upstream's installer would replace it with the upstream binary. See the build commands under [Fork additions](#fork-additions-holeynessnittle).
 
 ## Your first review
 
@@ -45,7 +25,7 @@ nittle show                   # the last commit, with its message and author
 nittle --wait > feedback.md   # block until you return feedback, then write the prompt
 ```
 
-nittle prints a `http://127.0.0.1:<port>` URL and opens it. With an agent wired up, skip the commands and ask it: `Review my current changes with nittle.` Leave comments, choose Return Feedback, and tell the agent to continue. The [quickstart](https://nittle.dev/getting-started/quickstart/) walks the whole loop.
+nittle prints a `http://127.0.0.1:<port>` URL and opens it. Leave comments, choose Return Feedback, and tell the agent to continue. The [quickstart](https://nittle.dev/getting-started/quickstart/) walks the whole loop.
 
 ## What it does
 
@@ -58,8 +38,7 @@ Comment
 - Suggested changes: `Ctrl+G` in a comment drops in the lines to edit, and the agent gets the original and suggested text as structured data. [Suggested changes](https://nittle.dev/guides/suggested-changes/)
 
 Hand back to the agent
-- Over a local MCP server, the agent reads your feedback, replies in threads, marks comments addressed and asks for a re-review. Only you resolve. [Agent feedback](https://nittle.dev/guides/agent-feedback/)
-- No MCP? `nittle --wait` works with any agent that can run a shell command: it blocks until you send feedback, then prints the prompt on stdout.
+- `nittle --wait` works with any agent that can run a shell command: it blocks until you send feedback, then prints the prompt on stdout.
 
 Triage
 - The scorecard (`gc`) bands size, tests, public API, dependencies, hotspots and risk flags from fixed rules. No AI, so the same diff gets the same score every time (boring on purpose). C# is first-class. [Review scorecard](https://nittle.dev/guides/review-scorecard/)
@@ -98,13 +77,8 @@ Reviews live outside the repo in `~/.nittle/reviews/<id>/review.json`, and nittl
 | `nittle show [rev]` | review one commit against its first parent (HEAD by default) |
 | `nittle pr [number\|url]` | fetch a GitHub PR head & fresh base into read-only refs and open its three-dot diff |
 | `nittle --wait [ref] [--json]` | block until feedback, print the prompt (or JSON) on stdout |
-| `nittle setup` | wire nittle into your coding agents (`--remove` to undo) |
-| `nittle update` | download, verify and install the latest release (`--check` to only look) |
 | `nittle lsp` | show which language server each language gets, and override it |
-| `nittle completion --shell <shell>` | tab completion for bash, zsh, fish or PowerShell |
 | `nittle sessions` / `nittle cleanup` | list running reviews / stop stale and finished ones |
-| `nittle mcp serve` | the stdio MCP server agents launch |
-| `nittle doctor` | check agent plugin installs, leftover migrations and the release channel (`--fix` to repair) |
 
 Every flag and the `--wait` exit codes are in the [CLI reference](https://nittle.dev/reference/cli/). `nittle <command> --help` prints the same.
 
@@ -201,14 +175,13 @@ Press `?` in the UI for this list at any time; it is generated from the same key
 
 | key | action |
 | --- | --- |
-| `gw` | What's new |
 | `?` | Keyboard help |
 | `Esc` | Cancel a count or chord, leave the mode, close the overlay |
 | `Ctrl/⌘ + Enter` | Save the open comment |
 
 The cursor is the highlighted row. Collapsed, binary and not-yet-loaded large files have no lines to rest on, so `j` and `k` skip them and `J` and `K` park on the file header.
 
-Keys that changed: `j` / `k` used to step files (now `J` / `K`), the scorecard moved from `g` to `gc`, feedback preview from `c` to `P`, and what's new from `n` to `gw`.
+Keys that changed: `j` / `k` used to step files (now `J` / `K`), the scorecard moved from `g` to `gc`, and feedback preview from `c` to `P`.
 
 <!-- keymap:end -->
 
@@ -216,7 +189,6 @@ Keys that changed: `j` / `k` used to step files (now `J` / `K`), the scorecard m
 
 ## Upgrading from diffle
 
-The first `nittle` run moves an old diffle install over in one pass (reviews, install dir, PATH, agent plugins, MCP configs, prefs). The [migration guide](https://nittle.dev/guides/migrating-from-diffle/) covers what moves and how to retry.
 
 ## Releases
 

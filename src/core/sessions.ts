@@ -25,8 +25,7 @@ export interface SessionEntry {
 const PROBE_TIMEOUT_MS = 1500;
 const JSON_EXT = ".json";
 
-const sessionsDirIn = (root: string) => join(root, "sessions");
-const sessionsDir = () => sessionsDirIn(dataDir());
+const sessionsDir = () => join(dataDir(), "sessions");
 const pathFor = (sessionId: string) => join(sessionsDir(), `${sessionId}${JSON_EXT}`);
 
 export function registerSession(entry: SessionEntry): void {
@@ -59,11 +58,8 @@ function isValidEntry(raw: unknown, filenameStem: string): raw is SessionEntry {
   );
 }
 
-export const listSessions = (): SessionEntry[] => listSessionsIn(dataDir());
-
-// session entries registered under an arbitrary data dir (the migration inspects legacy dirs).
-export function listSessionsIn(root: string): SessionEntry[] {
-  const dir = sessionsDirIn(root);
+export function listSessions(): SessionEntry[] {
+  const dir = sessionsDir();
   if (!existsSync(dir)) return [];
   const entries: SessionEntry[] = [];
   for (const name of readdirSync(dir)) {

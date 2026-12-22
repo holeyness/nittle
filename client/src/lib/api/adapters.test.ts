@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import type { ReviewRecord } from "$types";
 import { getComments, saveComments, saveViewed } from "./comments";
 import { getReview, submitReviewOutcome, resolveReviewComment, replyToReviewComment, importLegacyReview, removeLegacyReview, detectLegacyReview } from "./review";
-import { compile, getFile, getState, saveState, getUpdate, rawUrl } from "./meta";
+import { compile, getFile, rawUrl } from "./meta";
 
 const record = { id: "r1", status: "awaiting_human", comments: [], viewed: [], activity: [] } as unknown as ReviewRecord;
 
@@ -113,19 +113,6 @@ describe("meta adapters", () => {
     const fetchMock = stub(ok({ path: "a b.ts", content: "x" }));
     await getFile("a b.ts");
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/file?path=a%20b.ts");
-  });
-
-  it("state round-trips seenVersion", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(ok({ seenVersion: "1.0.0" })).mockResolvedValueOnce(ok({ seenVersion: "2.0.0" }));
-    vi.stubGlobal("fetch", fetchMock);
-    expect(await getState()).toEqual({ seenVersion: "1.0.0" });
-    await saveState({ seenVersion: "2.0.0" });
-    expect(JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string)).toEqual({ seenVersion: "2.0.0" });
-  });
-
-  it("getUpdate reads the update status", async () => {
-    stub(ok({ behind: false, current: "1", latest: "1" }));
-    expect((await getUpdate()).behind).toBe(false);
   });
 
   it("rawUrl builds an encoded /api/raw url without fetching", () => {

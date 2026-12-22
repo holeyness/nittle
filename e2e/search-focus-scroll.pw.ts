@@ -21,7 +21,7 @@ async function open(page: Page, url: Promise<string>): Promise<void> {
 for (const layout of ["unified", "split"] as const) {
   test(`a far-right match scrolls into view with wrap off (${layout})`, async ({ page }) => {
     const fixture = makeFixture(LONG);
-    const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+    const { server, url } = startPreview(fixture);
     try {
       await open(page, url);
       if (layout === "split") {
@@ -46,7 +46,7 @@ const scrollLefts = (page: Page) =>
 
 test("plain cursor moves do not snap the pan back to an old match", async ({ page }) => {
   const fixture = makeFixture(LONG);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("/");
@@ -67,7 +67,7 @@ test("plain cursor moves do not snap the pan back to an old match", async ({ pag
 
 test("split reveal keeps the match clear of the sticky gutter", async ({ page }) => {
   const fixture = makeFixture(LONG);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("s");
@@ -91,7 +91,7 @@ test("split reveal keeps the match clear of the sticky gutter", async ({ page })
 
 test("Enter hands focus to the diff so n steps with the query untouched, Esc clears", async ({ page }) => {
   const fixture = makeFixture(SHORT);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("/");
@@ -113,7 +113,7 @@ test("Enter hands focus to the diff so n steps with the query untouched, Esc cle
 
 test("Enter with no match keeps focus in the box", async ({ page }) => {
   const fixture = makeFixture(SHORT);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("/");

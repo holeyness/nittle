@@ -1,14 +1,12 @@
 import { spawn, execFileSync, type ChildProcess } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
-import { PRODUCT } from "../src/core/product";
 
 const REPO_ROOT = process.cwd();
 const URL_PATTERN = /http:\/\/127\.0\.0\.1:\d+\/\?review=[\w-]+/;
 const FIXTURE_PARENT_PREFIX = "nittle-e2e-";
-const WHATS_NEW_SOURCE = join(REPO_ROOT, "client", "src", "lib", "whatsNew.ts");
 
 export interface FixtureOptions {
   // fixed folder name for the repo dir (shown in the UI as the repo name); default is the random temp name.
@@ -16,8 +14,6 @@ export interface FixtureOptions {
 }
 
 export interface PreviewOptions {
-  // write the current what's-new version into the isolated home's state.json so the modal never opens.
-  seenWhatsNew?: boolean;
   // extra cli flags, e.g. ["--port", "4123"] to restart on the same origin.
   args?: string[];
 }
@@ -65,12 +61,6 @@ export const dataDirFor = (fixture: string): string => `${fixture}-data`;
 // ~/.claude, ~/.codex or other agent configs.
 const homeFor = (fixture: string): string => `${fixture}-home`;
 
-function seedState(home: string): void {
-  const version = /version:\s*"([^"]+)"/.exec(readFileSync(WHATS_NEW_SOURCE, "utf8"))?.[1];
-  if (!version) throw new Error(`no what's-new version found in ${WHATS_NEW_SOURCE}`);
-  write(home, join(PRODUCT.dataDir, "state.json"), `${JSON.stringify({ seenVersion: version })}\n`);
-}
-
 function isolatedEnv(fixture: string): NodeJS.ProcessEnv {
   const home = homeFor(fixture);
   mkdirSync(home, { recursive: true });
@@ -83,15 +73,12 @@ function isolatedEnv(fixture: string): NodeJS.ProcessEnv {
     XDG_CONFIG_HOME: join(home, ".config"),
     CLAUDE_CONFIG_DIR: join(home, ".claude"),
     CODEX_HOME: join(home, ".codex"),
-    NITTLE_SESSION_HOST: "cli",
     NITTLE_DATA_DIR: dataDirFor(fixture),
-    NITTLE_NO_UPDATE_CHECK: "1",
   };
 }
 
 // launch the real bun backend in the fixture and return the review url it prints.
 export function startPreview(fixture: string, options: PreviewOptions = {}): { server: ChildProcess; url: Promise<string> } {
-  if (options.seenWhatsNew) seedState(homeFor(fixture));
   const server = spawn("bun", [join(REPO_ROOT, "src", "index.ts"), "--no-open", ...(options.args ?? [])], {
     cwd: fixture,
     env: isolatedEnv(fixture),
@@ -125,15 +112,8 @@ export function stop(server: ChildProcess): Promise<void> {
   });
 }
 
-// navigate to the app and dismiss the auto-shown "what's new" overlay if it appears, so it
-// doesn't block the tracer's interactions. (dismissing it persists seenVersion server-side.)
 export async function gotoApp(page: Page, url: string): Promise<void> {
   await page.goto(url);
-  const whatsNew = page.getByRole("dialog", { name: /What's new/ });
-  await whatsNew
-    .waitFor({ state: "visible", timeout: 800 })
-    .then(() => page.keyboard.press("Escape"))
-    .catch(() => {});
 }
 
 export function cleanup(fixture: string): void {

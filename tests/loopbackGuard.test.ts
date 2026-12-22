@@ -15,7 +15,7 @@ beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "nittle-loopback-"));
   writeFileSync(join(dir, "index.html"), "<!doctype html><title>nittle</title>");
   writeFileSync(join(dir, "app.js"), "console.log('nittle');");
-  server = createServer({ diff: { ref: "working tree", files: [] }, cwd: dir, assets: directoryAssets(dir), productRoot: dir, newRef: null, diffArgs: [], includeUntracked: false, served: false, host: "cli" });
+  server = createServer({ diff: { ref: "working tree", files: [] }, cwd: dir, assets: directoryAssets(dir), newRef: null, diffArgs: [], includeUntracked: false, served: false, host: "cli" });
   port = server.port!;
 });
 
@@ -39,8 +39,8 @@ function raw(method: string, path: string, host: string | null, extra = ""): Pro
   });
 }
 
-const GET_ROUTES = ["/api/diff", "/api/state", "/api/drafts", "/api/review", "/api/comments", "/api/search?q=x", "/api/lsp/status", "/api/scorecard", "/api/presence", "/", "/app.js"];
-const POST_ROUTES = ["/api/comments", "/api/viewed", "/api/state", "/api/drafts", "/api/session/stop"];
+const GET_ROUTES = ["/api/diff", "/api/drafts", "/api/review", "/api/comments", "/api/search?q=x", "/api/lsp/status", "/api/scorecard", "/api/presence", "/", "/app.js"];
+const POST_ROUTES = ["/api/comments", "/api/viewed", "/api/drafts", "/api/session/stop"];
 
 describe("loopback host guard (dns rebinding)", () => {
   for (const path of GET_ROUTES) {

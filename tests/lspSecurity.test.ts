@@ -77,7 +77,7 @@ describe("GET /api/lsp/status guards", () => {
   afterEach(() => server?.stop(true));
   const start = () => {
     const cwd = tempDir("router");
-    server = createServer({ diff: { ref: "working tree", files: [] }, cwd, assets: directoryAssets(cwd), productRoot: cwd, newRef: null, diffArgs: [], includeUntracked: false, served: false, host: "cli" });
+    server = createServer({ diff: { ref: "working tree", files: [] }, cwd, assets: directoryAssets(cwd), newRef: null, diffArgs: [], includeUntracked: false, served: false, host: "cli" });
     return server.port!;
   };
   const rawGet = (port: number, host: string) => new Promise<string>((resolve) => {

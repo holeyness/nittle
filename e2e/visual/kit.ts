@@ -56,7 +56,7 @@ async function waitUntilSettled(page: Page): Promise<void> {
 // boots a fixture repo + real backend, hands the settled page to `run`, then tears everything down.
 export async function withScene(page: Page, options: SceneOptions, run: (page: Page) => Promise<void>): Promise<void> {
   const fixture = makeFixture(options.files, { leaf: FIXTURE_REPO_NAME });
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     const address = await url;
     if (options.comments) seedReviewRecord(fixture, options.comments);

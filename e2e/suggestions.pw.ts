@@ -19,7 +19,7 @@ async function shoot(page: Page, name: string, locator = page.locator("body")): 
 
 test("suggest change from the keyboard becomes a diff card and structured prompt data", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await page.setViewportSize({ width: 1100, height: 800 });
     await gotoApp(page, await url);
@@ -71,7 +71,7 @@ test("suggest change from the keyboard becomes a diff card and structured prompt
 
 test("a file-level comment has no Suggest change and keeps its fence", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();

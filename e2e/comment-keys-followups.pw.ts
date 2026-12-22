@@ -20,7 +20,7 @@ async function writeComment(page: Page, text: string): Promise<void> {
 
 test("the Delete button offers the same undo as dd, and two quick deletes both stick", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();
@@ -54,7 +54,7 @@ test("the Delete button offers the same undo as dd, and two quick deletes both s
 
 test("e on an inline comment in a collapsed file expands it and opens the editor", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();

@@ -31,7 +31,7 @@ test("warns when the server stops, blocks writes, and recovers when the same rev
   const fixture = makeFixture(FILES);
   const port = await freePort();
   const args = ["--port", String(port)];
-  let { server, url } = startPreview(fixture, { seenWhatsNew: true, args });
+  let { server, url } = startPreview(fixture, { args });
   try {
     const first = await url;
     const reviewId = reviewIdOf(first);
@@ -58,7 +58,7 @@ test("warns when the server stops, blocks writes, and recovers when the same rev
     await expect(page.getByRole("button", { name: "Delete" })).toBeDisabled();
 
     // the same review comes back: recover, keep the unsent text, banner gone
-    ({ server, url } = startPreview(fixture, { seenWhatsNew: true, args: [...args, "--review-id", reviewId] }));
+    ({ server, url } = startPreview(fixture, { args: [...args, "--review-id", reviewId] }));
     await url;
     await expect(banner).toBeHidden({ timeout: BANNER_TIMEOUT_MS });
     await expect(save).toBeEnabled();
@@ -73,7 +73,7 @@ test("a different review on the same port stays blocked until the page is reload
   const fixture = makeFixture(FILES);
   const port = await freePort();
   const args = ["--port", String(port)];
-  let { server, url } = startPreview(fixture, { seenWhatsNew: true, args });
+  let { server, url } = startPreview(fixture, { args });
   try {
     const first = await url;
     await gotoApp(page, first);
@@ -85,7 +85,7 @@ test("a different review on the same port stays blocked until the page is reload
 
     // no --review-id: this starts a brand new review on the same origin
     let second: string;
-    ({ server, url } = startPreview(fixture, { seenWhatsNew: true, args }));
+    ({ server, url } = startPreview(fixture, { args }));
     second = await url;
     expect(reviewIdOf(second)).not.toBe(reviewIdOf(first));
 
@@ -113,7 +113,7 @@ for (const scheme of ["light", "dark"] as const) {
       const context = await browser.newContext({ colorScheme: scheme, viewport });
       const page = await context.newPage();
       const fixture = makeFixture(FILES);
-      const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+      const { server, url } = startPreview(fixture);
       try {
         await gotoApp(page, await url);
         await stop(server);

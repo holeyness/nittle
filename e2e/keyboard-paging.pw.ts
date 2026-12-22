@@ -11,7 +11,7 @@ async function open(page: Page, url: Promise<string>): Promise<void> {
 
 test("Esc closes an open editor and also clears a pending count", async ({ page }) => {
   const fixture = makeFixture([{ path: "a.ts", base: lines(10, (n) => `line ${n}`), work: lines(10, (n) => (n === 5 ? "LINE 5" : `line ${n}`)) }]);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("5");
@@ -37,7 +37,7 @@ test("Ctrl+d and Ctrl+u move half a viewport in pixels with wrapping and an inli
     base: lines(150, (n) => `line ${n}`),
     work: lines(150, (n) => `LINE ${n}${n % 5 === 0 ? longTail : ""}`),
   }]);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("w");

@@ -6,7 +6,6 @@
   import Moon from "@lucide/svelte/icons/moon";
   import Sun from "@lucide/svelte/icons/sun";
   import WrapText from "@lucide/svelte/icons/wrap-text";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
   import NumberFlow from "@number-flow/svelte";
   import { PRODUCT } from "$product";
@@ -15,7 +14,6 @@
   import { BAND_DOT, worstBand } from "$lib/scorecard/bands";
   import OverflowMenu from "./OverflowMenu.svelte";
   import ReviewPanel from "./review/ReviewPanel.svelte";
-  import UpdateBadge from "./UpdateBadge.svelte";
 
   const { diff, prefs, ui, analysis, search, searchAll, lsp } = getAppState();
   const scoreBand = $derived(analysis.scorecard ? worstBand(analysis.scorecard.categories.map((c) => c.band)) : null);
@@ -82,7 +80,6 @@
       <span class="hidden sm:inline">Search</span>
       <kbd class="hidden font-mono text-[10px] text-dim md:inline">⌘⇧F</kbd>
     </button>
-    <UpdateBadge />
     {#if analysis.scorecard && scoreBand}
       <button
         type="button"
@@ -104,7 +101,6 @@
       onToggleSplit={() => prefs.toggleSplit()}
       onToggleWrap={() => prefs.toggleWrap()}
       onToggleTheme={() => withViewTransition(() => prefs.toggleTheme())}
-      onWhatsNew={() => ui.toggleOverlay("whatsNew")}
       onHelp={() => ui.toggleOverlay("help")}
     />
     <div class="hidden items-center gap-1 min-[701px]:flex">
@@ -127,9 +123,6 @@
         onclick={() => withViewTransition(() => prefs.toggleTheme())}
       >
         {#if prefs.theme === "dark"}<Sun size={16} />{:else}<Moon size={16} />{/if}
-      </button>
-      <button class="rounded p-1.5 text-muted hover:bg-surface-2 hover:text-text" aria-label="What's new" title="What's new (gw)" onclick={() => ui.toggleOverlay("whatsNew")}>
-        <Sparkles size={16} />
       </button>
       <button class="rounded p-1.5 text-muted hover:bg-surface-2 hover:text-text" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onclick={() => ui.toggleOverlay("help")}>
         <CircleHelp size={16} />

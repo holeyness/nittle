@@ -18,7 +18,7 @@ export interface FoldRequest {
   collapsed: boolean;
 }
 
-export type OverlayName = "help" | "whatsNew" | "compile" | "scorecard";
+export type OverlayName = "help" | "compile" | "scorecard";
 
 export function createUiStore() {
   let activeOverlay = $state<OverlayName | null>(null);

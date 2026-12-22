@@ -18,7 +18,7 @@ function setup() {
   const fixture = makeFixture(FILES);
   execFileSync("git", ["mv", "legacy.ts", "modern.ts"], { cwd: fixture });
   rmSync(join(fixture, "gone.ts"));
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   return { fixture, server, url };
 }
 
@@ -94,7 +94,7 @@ test("single-file view opens a hit in a lockfile expanded, and click then j then
     { path: "a.ts", base: "const needle = 1;\n", work: "const needle = 2;\nconst needleTwo = 3;\n" },
     { path: "package-lock.json", base: '{\n  "lockneedle": 1\n}\n', work: '{\n  "lockneedle": 2\n}\n' },
   ]);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row, .split-line").first()).toBeVisible();

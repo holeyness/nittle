@@ -28,7 +28,7 @@ async function search(page: Page, query: string): Promise<void> {
 
 test("search highlights matches, steps with n and N, wraps, and Esc clears", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await search(page, "alpha");
@@ -69,7 +69,7 @@ test("search highlights matches, steps with n and N, wraps, and Esc clears", asy
 
 test("search is smartcase and Esc inside the box closes it", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await search(page, "beta");
@@ -88,7 +88,7 @@ test("search is smartcase and Esc inside the box closes it", async ({ page }) =>
 
 test("matches show on both sides in split view and with wrapping on", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("s");
@@ -112,7 +112,7 @@ test("matches show on both sides in split view and with wrapping on", async ({ p
 
 test("stepping scrolls to a match in a later hunk and a selection prefills the box", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.locator("[data-file-path='a.ts'] .code-inner").first().dblclick();
@@ -136,7 +136,7 @@ test("stepping scrolls to a match in a later hunk and a selection prefills the b
 
 test("Esc closes the topmost layer: a dialog over search first, then search", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await search(page, "alpha");
@@ -161,7 +161,7 @@ test("Esc closes the topmost layer: a dialog over search first, then search", as
 
 test("search sits in its own row so the file header controls stay reachable", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("/");

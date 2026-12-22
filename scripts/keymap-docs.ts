@@ -17,7 +17,7 @@ const CURSOR_NOTE =
   "The cursor is the highlighted row. Collapsed, binary and not-yet-loaded large files have no lines to rest on, so `j` and `k` skip them and `J` and `K` park on the file header.";
 
 const MOVED_KEYS =
-  "Keys that changed: `j` / `k` used to step files (now `J` / `K`), the scorecard moved from `g` to `gc`, feedback preview from `c` to `P`, and what's new from `n` to `gw`.";
+  "Keys that changed: `j` / `k` used to step files (now `J` / `K`), the scorecard moved from `g` to `gc`, and feedback preview from `c` to `P`.";
 
 // shortcuts that live outside the keymap table (the comment editor and the diff pane own them)
 const EXTRA_ROWS: Record<string, [string, string][]> = {

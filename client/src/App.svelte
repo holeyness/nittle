@@ -16,10 +16,7 @@
   import SearchBar from "$lib/components/SearchBar.svelte";
   import FilePicker from "$lib/components/FilePicker.svelte";
   import HelpOverlay from "$lib/components/HelpOverlay.svelte";
-  import WhatsNewModal from "$lib/components/WhatsNewModal.svelte";
   import FeedbackPreview from "$lib/components/review/FeedbackPreview.svelte";
-  import { getState } from "$lib/api/meta";
-  import { WHATS_NEW } from "$lib/whatsNew";
   import { useKeymap } from "$lib/keymap/useKeymap.svelte";
   import { useCursorReconcile } from "$lib/state/cursorReconcile.svelte";
   import ScorecardPanel from "$lib/components/scorecard/ScorecardPanel.svelte";
@@ -50,12 +47,6 @@
     void app.review.load();
     void app.drafts.load();
     app.review.startPolling();
-    // auto-open what's new once per unseen version.
-    getState()
-      .then((s) => {
-        if (s.seenVersion !== WHATS_NEW.version) ui.openOverlay("whatsNew");
-      })
-      .catch(() => {});
     const unlink = onServerLink((event) => {
       if (event === "reachable") {
         app.connection.reachable();
@@ -130,7 +121,6 @@
   <LspToast />
   <UndoToast />
   {#if ui.activeOverlay === "help"}<HelpOverlay />{/if}
-  {#if ui.activeOverlay === "whatsNew"}<WhatsNewModal />{/if}
   {#if ui.activeOverlay === "scorecard" && analysis.scorecard}<ScorecardPanel scorecard={analysis.scorecard} />{/if}
   {#if ui.activeOverlay === "compile"}<FeedbackPreview />{/if}
 </main>

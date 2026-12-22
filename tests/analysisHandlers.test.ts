@@ -19,7 +19,7 @@ let server: Server<undefined>;
 let repo: string;
 
 const start = (over: Partial<Parameters<typeof createServer>[0]> = {}) => {
-  server = createServer({ diff, cwd: repo, assets: directoryAssets(repo), productRoot: repo, newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: true, served: true, host: "cli", ...over });
+  server = createServer({ diff, cwd: repo, assets: directoryAssets(repo), newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: true, served: true, host: "cli", ...over });
 };
 const get = () => fetch(`http://localhost:${server.port}/api/scorecard`);
 

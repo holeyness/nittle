@@ -1,7 +1,5 @@
-// read/write <data dir>/state.json — user-level state that persists across launches. the
-// what's-new modal lives here (not localStorage) because each launch picks a random port, and
-// localStorage is scoped per origin (host:port) so it never carries over. this always resolves
-// against the real home (not NITTLE_DATA_DIR, which only relocates review records).
+// read/write <data dir>/state.json — user-level state that persists across launches. this always
+// resolves against the real home (not NITTLE_DATA_DIR, which only relocates review records).
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

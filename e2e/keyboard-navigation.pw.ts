@@ -14,7 +14,7 @@ const toggle = (page: Page, path: string, expanded: boolean) =>
 
 test("gf, Ctrl+p, folds and gv from the keyboard", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();

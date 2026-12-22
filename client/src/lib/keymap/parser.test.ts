@@ -69,7 +69,6 @@ describe("chords", () => {
     expect(run(["g"]).outcomes[0]!.kind).toBe("pending");
     expect(dispatched(last(run(["g", "g"]).outcomes))?.action).toBe("goto.top");
     expect(dispatched(last(run(["g", "c"]).outcomes))?.action).toBe("review.scorecard");
-    expect(dispatched(last(run(["g", "w"]).outcomes))?.action).toBe("help.whatsNew");
   });
 
   it("carries a count through the prefix", () => {
@@ -218,7 +217,6 @@ describe("the table", () => {
       const bindings = BINDINGS.filter((b) => b.keys === keys);
       expect(bindings.map((b) => [b.action, b.reserved])).toEqual([[action, undefined]]);
     }
-    expect(BINDINGS.find((b) => b.action === "help.whatsNew")?.keys).toBe("gw");
   });
 
   it("keeps motions in visual mode and swaps c for the range comment", () => {

@@ -50,7 +50,7 @@ export interface Harness {
 
 export function startHarness(root: string, pool: LspPool | undefined, files: DiffFile[], newRef: string | null = null): Harness {
   const ctx: ServerContext = {
-    diff: { ref: "working tree", files }, cwd: root, assets: directoryAssets(root), productRoot: root, newRef,
+    diff: { ref: "working tree", files }, cwd: root, assets: directoryAssets(root), newRef,
     diffArgs: [], includeUntracked: false, served: false, host: "cli", ...(pool ? { lsp: pool } : {}),
   };
   const server: Server<undefined> = createServer(ctx);

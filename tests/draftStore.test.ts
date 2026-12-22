@@ -109,7 +109,7 @@ describe("/api/drafts", () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "nittle-drafts-srv-"));
-    server = createServer({ diff: { ref: "working tree", files: [] }, cwd: dir, assets: directoryAssets(dir), productRoot: dir, newRef: null, diffArgs: [], includeUntracked: false, served: false, host: "cli", reviewId: `rev-drafts-${Math.random()}` });
+    server = createServer({ diff: { ref: "working tree", files: [] }, cwd: dir, assets: directoryAssets(dir), newRef: null, diffArgs: [], includeUntracked: false, served: false, host: "cli", reviewId: `rev-drafts-${Math.random()}` });
   });
   afterEach(() => {
     server.stop(true);

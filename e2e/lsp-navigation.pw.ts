@@ -28,7 +28,7 @@ test.describe("code navigation (real typescript-language-server)", () => {
 
   test.beforeAll(async () => {
     fixture = makeLspFixture(server!);
-    const started = startPreview(fixture, { seenWhatsNew: true });
+    const started = startPreview(fixture);
     preview = started.server;
     url = await started.url;
   });

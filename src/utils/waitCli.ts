@@ -6,7 +6,7 @@ import { PRODUCT } from "../core/product";
 import { compileReviewPrompt } from "../core/promptCompiler";
 import { readReviewRecord } from "../core/reviewRecords";
 import { waitForReview, TAB_CLOSE_GRACE_MS, type WaitOutcome } from "../core/waitForReview";
-import { found } from "../mcp/reviewOperations";
+import { reviewResult } from "../core/reviewResult";
 import { EXIT_CANCELLED, EXIT_RETURNED, EXIT_STOPPED, EXIT_TAB_CLOSED } from "../core/waitExit";
 import { productEnv } from "./env";
 
@@ -17,7 +17,7 @@ const EXIT_BY_OUTCOME: Record<WaitOutcome, number> = {
 };
 
 export const resumeHint = (reviewId: string) =>
-  `review ${reviewId} is still open. resume with: ${PRODUCT.name} --review-id ${reviewId} (or get_review over MCP)`;
+  `review ${reviewId} is still open. resume with: ${PRODUCT.name} --review-id ${reviewId}`;
 
 // test hook: the grace period is overridable so the tab-closed path doesn't take five seconds.
 function graceMs(): number {
@@ -30,7 +30,7 @@ function stdoutFor(launch: ReviewLaunch, outcome: WaitOutcome, json: boolean): s
   if (outcome === "closed") return "";
   const id = launch.review.id;
   const record = readReviewRecord(id);
-  if (json) return `${JSON.stringify(found(id))}\n`;
+  if (json) return `${JSON.stringify(reviewResult(id))}\n`;
   if (outcome !== "feedback" || !record) return "";
   const review = { meta: { ref: record.target.ref, createdAt: record.createdAt, updatedAt: record.updatedAt }, viewed: record.viewed, comments: record.comments };
   return `${compileReviewPrompt(launch.ctx.diff, review, record.summary)}\n`;

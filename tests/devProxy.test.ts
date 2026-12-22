@@ -11,7 +11,7 @@ it("Vite proxies same-origin POSTs and leaves foreign Origin requests blocked", 
   const previousTarget = process.env.NITTLE_API_TARGET;
   const backend = createReviewServer({
     diff: { ref: "working tree", files: [] }, cwd, assets: directoryAssets(cwd),
-    productRoot: cwd, newRef: null, diffArgs: ["diff", "HEAD"],
+    newRef: null, diffArgs: ["diff", "HEAD"],
     includeUntracked: false, served: false, host: "mcp",
   });
   process.env.NITTLE_API_TARGET = `http://localhost:${backend.port}`;

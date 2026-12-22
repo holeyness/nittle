@@ -26,7 +26,7 @@ beforeEach(() => {
   Bun.spawnSync(["git", "init", "-q"], { cwd: repo });
   writeFileSync(join(repo, "a.ts"), "one\n");
   reviewId = createReviewRecord({ target: { cwd: repo, ref: "HEAD" } }).id;
-  server = createServer({ diff, cwd: repo, assets: directoryAssets(repo), productRoot: repo, newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: true, served: true, host: "cli", reviewId });
+  server = createServer({ diff, cwd: repo, assets: directoryAssets(repo), newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: true, served: true, host: "cli", reviewId });
 });
 afterEach(() => { server.stop(true); delete process.env.NITTLE_DATA_DIR; while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true }); });
 

@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DiffResult, FileAnalysis, ReviewScorecard } from "$types";
 import App from "../../../App.svelte";
-import { WHATS_NEW } from "$lib/whatsNew";
 import { INTERDIFF_NOTICE } from "$lib/state/search.svelte";
 
 const diff: DiffResult = {
@@ -47,7 +46,6 @@ describe("search and the changes-since-last-review view", () => {
       if (path === "/api/diff") return json(diff);
       if (path === "/api/scorecard") return json(scorecard);
       if (path.startsWith("/api/interdiff")) return json({ file: null });
-      if (path === "/api/state") return json({ seenVersion: WHATS_NEW.version });
       if (path === "/api/comments") return json({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] });
       return json({}, 404);
     }));

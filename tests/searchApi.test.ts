@@ -73,7 +73,7 @@ beforeAll(() => {
   git("add", "-N", "sub/deep.txt");
 
   const diff = parseDiff(collectDiff(["diff", "HEAD"], repo, true, false), "working tree");
-  server = createServer({ diff, cwd: repo, assets: directoryAssets(clientDir), productRoot: repo, newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: true, served: false, host: "cli" });
+  server = createServer({ diff, cwd: repo, assets: directoryAssets(clientDir), newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: true, served: false, host: "cli" });
   base = `http://localhost:${server.port}`;
 });
 

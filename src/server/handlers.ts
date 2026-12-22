@@ -7,7 +7,6 @@ import type { LspHandle } from "../core/lsp/pool";
 import { readReview, writeReview } from "../core/reviewStore";
 import { excludeReviewFile } from "../core/reviewFilter";
 import { compileReviewPrompt } from "../core/promptCompiler";
-import { badgeUpdateStatus } from "../core/updateNotice";
 import { scanProject } from "../core/projectScan";
 import { buildDiff } from "../core/reviewTarget";
 import { FULL_FILE_CONTEXT } from "../utils/git";
@@ -20,7 +19,6 @@ export interface ServerContext {
   diff: DiffResult; // seeded at launch, re-run on each GET /api/diff for live review
   cwd: string; // directory where the .review file lives
   assets: AssetSource; // source for the built client (index.html + assets)
-  productRoot: string; // nittle's own repo root, for the release-update check
   newRef: string | null; // ref for new-side file content; null = read working tree from disk
   diffGeneration?: number; // bumped each time diff is replaced; lsp answers computed under an older one are stale
   diffArgs: string[]; // git args to re-run the diff on demand (refresh)
@@ -152,9 +150,4 @@ export function handleGetCompile(ctx: ServerContext, url: URL): Response {
   const querySummary = url.searchParams.get("summary");
   const summary = querySummary?.trim() ? querySummary : ctx.reviewId ? readReviewRecord(ctx.reviewId)?.summary : undefined;
   return json({ prompt: compileReviewPrompt(ctx.diff, review, summary) } satisfies CompilePromptResponse);
-}
-
-// reports whether a newer nittle release is published (best-effort, never throws).
-export async function handleGetUpdate(ctx: ServerContext): Promise<Response> {
-  return json(await badgeUpdateStatus(ctx.productRoot));
 }

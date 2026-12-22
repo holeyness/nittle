@@ -29,7 +29,7 @@ async function open(page: Page, url: Promise<string>): Promise<void> {
 
 test("a line cursor moves with counts, hunk jumps, file jumps and the jump list", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await expect(page.locator("[data-cursor]")).toHaveCount(0);
@@ -72,7 +72,7 @@ test("a line cursor moves with counts, hunk jumps, file jumps and the jump list"
 test("the cursor scrolls into view only when it leaves the margin band", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     const pane = page.locator("[data-diff-pane]");
@@ -91,7 +91,7 @@ test("the cursor scrolls into view only when it leaves the margin band", async (
 
 test("h and l switch sides in split view", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("s");
@@ -111,7 +111,7 @@ test("h and l switch sides in split view", async ({ page }) => {
 
 test("keys are ignored while typing in a field, and Esc clears a pending count", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.getByRole("button", { name: "Comment on a.ts" }).click();
@@ -134,7 +134,7 @@ test("keys are ignored while typing in a field, and Esc clears a pending count",
 
 test("the moved keys open their overlays and help lists the table", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
     await page.keyboard.press("?");

@@ -49,7 +49,7 @@ beforeAll(() => {
   writeFileSync(join(clientDir, "index.html"), "<!doctype html><title>nittle</title>");
   writeFileSync(join(clientDir, "app.js"), "console.log('nittle');");
   writeFileSync(join(cwd, "readme.md"), "# Hello\n");
-  server = createServer({ diff, cwd, assets: directoryAssets(clientDir), productRoot: cwd, newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: false, served: false, host: "cli" });
+  server = createServer({ diff, cwd, assets: directoryAssets(clientDir), newRef: null, diffArgs: ["diff", "HEAD"], includeUntracked: false, served: false, host: "cli" });
   base = `http://localhost:${server.port}`;
 });
 
@@ -121,13 +121,8 @@ describe("router", () => {
     expect(body.prompt).toContain("## Code Review");
   });
 
-  it("POST /api/state rejects a body with no known field", async () => {
-    const res = await fetch(`${base}/api/state`, { method: "POST", body: JSON.stringify({ nope: 1 }) });
-    expect(res.status).toBe(400);
-  });
-
   const postPaths = [
-    "/api/comments", "/api/viewed", "/api/state", "/api/review/outcome",
+    "/api/comments", "/api/viewed", "/api/review/outcome",
     "/api/review/reply", "/api/review/status", "/api/review/legacy", "/api/session/stop",
   ];
 
@@ -151,20 +146,14 @@ describe("router", () => {
     });
   }
 
-  it("blocks a foreign Origin without changing comments or user state", async () => {
+  it("blocks a foreign Origin without changing comments", async () => {
     const commentsBefore = await fetch(`${base}/api/comments`).then((res) => res.text());
-    const stateBefore = await fetch(`${base}/api/state`).then((res) => res.text());
     const headers = { Origin: "https://example.com", "Content-Type": "application/json" };
     const comments = await fetch(`${base}/api/comments`, {
       method: "POST", headers, body: JSON.stringify({ comments: [] }),
     });
-    const state = await fetch(`${base}/api/state`, {
-      method: "POST", headers, body: JSON.stringify({ seenVersion: "injected" }),
-    });
     expect(comments.status).toBe(403);
-    expect(state.status).toBe(403);
     expect(await fetch(`${base}/api/comments`).then((res) => res.text())).toBe(commentsBefore);
-    expect(await fetch(`${base}/api/state`).then((res) => res.text())).toBe(stateBefore);
   });
 
   it("rejects a matching Origin forged through the Host header", async () => {

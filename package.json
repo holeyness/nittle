@@ -16,21 +16,14 @@
     "test": "bun test",
     "client:build": "vite build",
     "client:test": "vitest run",
-    "test:agent-loop": "bun test tests/agentLoop.test.ts --timeout 45000",
     "client:check": "cd client && svelte-check --tsconfig ./tsconfig.json",
     "test:e2e": "playwright test --project=behavior",
     "test:e2e:visual": "playwright test --project=visual",
     "test:e2e:docker": "bun scripts/e2e-docker.ts",
     "test:e2e:docker:update": "bun scripts/e2e-docker.ts --update",
-    "build:binary": "bun scripts/build-binary.ts",
-    "build:release": "bun scripts/build-release.ts",
-    "mcp:serve": "bun --no-env-file --config=bunfig.toml src/mcp/index.ts",
-    "mcpb:stage": "bun run build:binary && bun scripts/stage-mcpb.ts",
-    "mcpb:validate": "bun run mcpb:stage && mcpb validate mcpb/manifest.json",
-    "mcpb:pack": "bun run mcpb:stage && mcpb pack mcpb dist/nittle.mcpb"
+    "build:binary": "bun scripts/build-binary.ts"
   },
   "devDependencies": {
-    "@anthropic-ai/mcpb": "2.1.2",
     "@lucide/svelte": "1.84.0",
     "@number-flow/svelte": "0.4.2",
     "@playwright/test": "1.65.1",
@@ -54,10 +47,6 @@
   },
   "peerDependencies": {
     "typescript": "^5"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "zod": "4.6.7"
   },
   "overrides": {
     "cross-spawn": "7.1.1",

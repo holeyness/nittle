@@ -96,7 +96,6 @@ export function createActions({ app, currentPath, halfPageRows }: ActionEnv): Pa
     "code.references": () => lsp.referencesAtCursor(),
     "code.symbols": () => lsp.openDocumentSymbols(currentPath()),
     "code.workspaceSymbols": () => lsp.openWorkspaceSymbols(),
-    "help.whatsNew": () => ui.toggleOverlay("whatsNew"),
     "help.keys": () => ui.toggleOverlay("help"),
   };
 }

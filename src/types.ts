@@ -222,21 +222,8 @@ export interface LegacyReviewRequest {
   action: "import" | "remove" | "ignore";
 }
 
-// where an unfinished diffle -> nittle install migration found the diffle install and put nittle, so a
-// retry works without the one-shot NITTLE_LEGACY_INSTALL_DIR / NITTLE_INSTALL_DIR values
-export interface MigrationRecord {
-  legacyDir: string;
-  installDir: string;
-}
-
 export interface UserState {
-  seenVersion?: string; // nittle version whose what's-new highlights the user has dismissed
-  updateCheckedAt?: string; // iso time of the last launch-time release check (throttles the notice)
-  latestKnownVersion?: string; // newest release seen by that check
-  legacyEnvNoticed?: string; // the DIFFLE_* rename notice already shown, keyed by the sorted var set
-  legacyPathChecked?: boolean; // the one-time look for a stale diffle PATH entry after its bin dir was gone is done
   lspOverrides?: Record<string, string>; // persistent per-language server command from `lsp set`; "" disables the language
-  migration?: MigrationRecord; // an install migration that still has work left; cleared once it completes
 }
 
 // unsent comment text keyed by its anchor (see client/src/lib/state/draftKeys.ts): add|file|side|from-to,
@@ -261,17 +248,6 @@ export interface RejectedDraft {
 export interface DraftsResponse {
   drafts: CommentDrafts;
   rejected?: RejectedDraft[];
-}
-
-export interface StateUpdateRequest {
-  seenVersion?: string;
-}
-
-// GET /api/update — installed version vs the newest published GitHub release
-export interface UpdateStatus {
-  behind: boolean; // true when a newer published release exists
-  current: string; // installed version (build-time constant, or package.json in source)
-  latest: string; // highest available release tag (equals current when up to date)
 }
 
 // GET /api/compile — the compiled review prompt

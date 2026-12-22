@@ -82,7 +82,6 @@ export const BINDINGS: Binding[] = [
   bind("gs", "Code", "Symbols in this file", "code.symbols"),
   bind("gS", "Code", "Symbols in the repository", "code.workspaceSymbols"),
 
-  bind("gw", "Help", "What's new", "help.whatsNew"),
   bind("?", "Help", "Keyboard help", "help.keys", { mode: "any" }),
   bind("Esc", "Help", "Cancel a count or chord, leave the mode, close the overlay", "escape", { mode: "any" }),
 ];

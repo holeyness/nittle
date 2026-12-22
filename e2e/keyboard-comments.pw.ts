@@ -51,7 +51,7 @@ async function writeComment(page: Page, text: string): Promise<void> {
 
 test("line, range and file comments from the keyboard alone", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await watchMouse(page);
     await gotoApp(page, await url);
@@ -118,7 +118,7 @@ test("line, range and file comments from the keyboard alone", async ({ page }) =
 
 test("in single-file mode a range at the end of a file stays in it and opens the editor", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();

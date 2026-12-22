@@ -14,7 +14,7 @@ export type ActionId =
   | "search.file" | "search.next" | "search.prev" | "search.all"
   | "review.viewed" | "review.preview" | "review.scorecard"
   | "view.order" | "view.theme" | "view.split" | "view.wrap" | "view.files" | "view.refresh"
-  | "help.whatsNew" | "help.keys" | "escape"
+  | "help.keys" | "escape"
   | "code.definition" | "code.typeDefinition" | "code.hover" | "code.references" | "code.symbols" | "code.workspaceSymbols";
 
 export interface Binding {

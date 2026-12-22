@@ -4,7 +4,7 @@ import { EXIT_CANCELLED, EXIT_INTERRUPTED, EXIT_RETURNED, EXIT_STOPPED, EXIT_TAB
 
 describe("parseCliArgs", () => {
   test("defaults: working tree, random port, open browser", () => {
-    expect(parseCliArgs([])).toEqual({ command: "review", mcpAction: undefined, agent: undefined, spec: undefined, scope: undefined, reviewId: undefined, port: 0, open: true, wait: false, json: false, lsp: true, lspOverrides: undefined, lspAction: undefined, lspTarget: undefined, yes: false, all: false, fix: false, check: false, remove: false, shell: undefined, agents: undefined, help: false, version: false, license: false });
+    expect(parseCliArgs([])).toEqual({ command: "review", spec: undefined, scope: undefined, reviewId: undefined, port: 0, open: true, wait: false, json: false, lsp: true, lspOverrides: undefined, lspAction: undefined, lspTarget: undefined, yes: false, all: false, help: false, version: false, license: false });
   });
 
   test("first positional arg is the ref spec", () => {
@@ -31,7 +31,7 @@ describe("parseCliArgs", () => {
 
   test("flags combine with a ref spec in any order", () => {
     const opts = parseCliArgs(["--no-open", "origin/main", "-p", "4000"]);
-    expect(opts).toEqual({ command: "review", mcpAction: undefined, agent: undefined, spec: "origin/main", scope: undefined, reviewId: undefined, port: 4000, open: false, wait: false, json: false, lsp: true, lspOverrides: undefined, lspAction: undefined, lspTarget: undefined, yes: false, all: false, fix: false, check: false, remove: false, shell: undefined, agents: undefined, help: false, version: false, license: false });
+    expect(opts).toEqual({ command: "review", spec: "origin/main", scope: undefined, reviewId: undefined, port: 4000, open: false, wait: false, json: false, lsp: true, lspOverrides: undefined, lspAction: undefined, lspTarget: undefined, yes: false, all: false, help: false, version: false, license: false });
   });
 
   test("rejects a bad port", () => {
@@ -71,27 +71,8 @@ describe("parseCliArgs", () => {
     }
   });
 
-  test("parses the MCP server command and durable review id", () => {
-    expect(parseCliArgs(["mcp", "serve"]).command).toBe("mcp");
+  test("parses a durable review id", () => {
     expect(parseCliArgs(["--review-id", "r1"]).reviewId).toBe("r1");
-    expect(() => parseCliArgs(["mcp", "nope"])).toThrow("mcp requires one of: serve, list, restart");
-  });
-
-  test("parses the mcp list and restart commands", () => {
-    expect(parseCliArgs(["mcp", "serve"]).mcpAction).toBe("serve");
-    expect(parseCliArgs(["mcp", "list"]).mcpAction).toBe("list");
-    const restart = parseCliArgs(["mcp", "restart", "--yes"]);
-    expect(restart.mcpAction).toBe("restart");
-    expect(restart.yes).toBe(true);
-    expect(parseCliArgs(["sessions"]).mcpAction).toBeUndefined();
-    expect(() => parseCliArgs(["mcp", "list", "--yes"])).toThrow("only mcp restart accepts it");
-    expect(() => parseCliArgs(["mcp", "restart", "extra"])).toThrow("unexpected argument: extra");
-    expect(USAGE).toContain("mcp restart");
-  });
-
-  test("parses optional completion hooks", () => {
-    expect(parseCliArgs(["hook", "stop", "--agent", "claude-code"]).agent).toBe("claude-code");
-    expect(() => parseCliArgs(["hook", "stop", "--agent", "other"])).toThrow("--agent must be");
   });
 
   test("parses the sessions command", () => {
@@ -111,110 +92,27 @@ describe("parseCliArgs", () => {
     expect(() => parseCliArgs(["--yes"])).toThrow("unexpected argument: --yes (review accepts options only)");
     expect(() => parseCliArgs(["--all"])).toThrow("unexpected argument: --all (review accepts options only)");
     expect(() => parseCliArgs(["sessions", "--yes"])).toThrow("unexpected argument: --yes (sessions accepts options only)");
-    expect(() => parseCliArgs(["mcp", "serve", "--all"])).toThrow("unexpected argument: --all (mcp accepts options only)");
-    expect(() => parseCliArgs(["hook", "stop", "--agent", "codex", "--yes"])).toThrow("unexpected argument: --yes (hook accepts options only)");
   });
 
-  test("usage documents sessions, cleanup, and update", () => {
+  test("usage documents sessions and cleanup", () => {
     expect(USAGE).toContain("nittle sessions");
     expect(USAGE).toContain("nittle cleanup");
-    expect(USAGE).toContain("nittle update");
     expect(helpFor("cleanup")).toContain("--yes");
     expect(helpFor("cleanup")).toContain("--all");
   });
 
-  test("parses the doctor command with --fix and --yes", () => {
-    const opts = parseCliArgs(["doctor", "--fix", "--yes"]);
-    expect(opts.command).toBe("doctor");
-    expect(opts.fix).toBe(true);
-    expect(opts.yes).toBe(true);
-    expect(parseCliArgs(["doctor"]).fix).toBe(false);
-    expect(() => parseCliArgs(["doctor", "extra"])).toThrow("unexpected argument: extra");
-    expect(() => parseCliArgs(["doctor", "--all"])).toThrow("unexpected argument: --all (doctor accepts options only)");
-  });
-
-  test("--fix is rejected outside doctor", () => {
-    expect(() => parseCliArgs(["--fix"])).toThrow("unexpected argument: --fix (review accepts options only)");
-    expect(() => parseCliArgs(["cleanup", "--fix"])).toThrow("unexpected argument: --fix (cleanup accepts options only)");
-  });
-
-  test("usage documents diagnostics", () => {
-    expect(USAGE).toContain("doctor");
-    expect(USAGE).toContain("nittle doctor");
-    expect(helpFor("doctor")).toContain("--fix");
-    expect(helpFor("doctor")).toContain("stale agent plugins, old MCP configs, and an unfinished migration");
-  });
-
-  test("update takes only --check", () => {
-    expect(parseCliArgs(["update"])).toMatchObject({ command: "update", check: false });
-    expect(parseCliArgs(["update", "--check"])).toMatchObject({ command: "update", check: true });
-    expect(() => parseCliArgs(["update", "--yes"])).toThrow("unexpected argument: --yes (update accepts options only)");
-  });
-
-  test("--check is rejected outside update", () => {
-    expect(() => parseCliArgs(["--check"])).toThrow("unexpected argument: --check (review accepts options only)");
-    expect(() => parseCliArgs(["doctor", "--check"])).toThrow("unexpected argument: --check (doctor accepts options only)");
-    expect(() => parseCliArgs(["cleanup", "--check"])).toThrow("unexpected argument: --check (cleanup accepts options only)");
-  });
-
-  test("setup parses --remove, --agents and --yes", () => {
-    expect(parseCliArgs(["setup"])).toMatchObject({ command: "setup", remove: false, shell: undefined, agents: undefined, yes: false });
-    expect(parseCliArgs(["setup", "--remove", "--yes"])).toMatchObject({ command: "setup", remove: true, yes: true });
-    expect(parseCliArgs(["setup", "--agents", "claude, cursor,"]).agents).toEqual(["claude", "cursor"]);
-  });
-
-  test("--agents needs a list", () => {
-    expect(() => parseCliArgs(["setup", "--agents"])).toThrow("--agents needs");
-    expect(() => parseCliArgs(["setup", "--agents", ","])).toThrow("--agents needs");
-  });
-
-  test("setup flags are rejected on other commands", () => {
-    expect(() => parseCliArgs(["--remove"])).toThrow("unexpected argument: --remove (review accepts options only)");
-    expect(() => parseCliArgs(["doctor", "--remove"])).toThrow("unexpected argument: --remove (doctor accepts options only)");
-    expect(() => parseCliArgs(["--agents", "claude"])).toThrow("unexpected argument: --agents (review accepts options only)");
-    expect(() => parseCliArgs(["cleanup", "--agents", "claude"])).toThrow("unexpected argument: --agents");
-  });
-
-  test("other commands' flags are rejected on setup", () => {
-    expect(() => parseCliArgs(["setup", "--fix"])).toThrow("unexpected argument: --fix (setup accepts options only)");
-    expect(() => parseCliArgs(["setup", "--all"])).toThrow("unexpected argument: --all (setup accepts options only)");
-    expect(() => parseCliArgs(["setup", "claude"])).toThrow("unexpected argument: claude (setup accepts options only)");
-  });
-
-  test("usage documents setup", () => {
-    expect(USAGE).toContain("nittle setup [--remove] [--agents <ids>] [--yes]");
-  });
-
-  test("usage documents update --check and the launch-notice opt-out", () => {
-    expect(USAGE).toContain("nittle update [--check]");
-    expect(helpFor("update")).toContain("NITTLE_NO_UPDATE_CHECK=1");
-  });
-
-  test("help is valid after any command, including mcp and hook without a subcommand", () => {
-    for (const command of ["mcp", "hook", "sessions", "cleanup", "update", "doctor", "setup"] as const) {
+  test("help is valid after any command", () => {
+    for (const command of ["sessions", "cleanup", "lsp"] as const) {
       for (const flag of ["--help", "-h"]) {
         const opts = parseCliArgs([command, flag]);
         expect(opts.help).toBe(true);
         expect(opts.command).toBe(command);
       }
     }
-    expect(parseCliArgs(["mcp", "restart", "--help"]).mcpAction).toBe("restart");
-    expect(parseCliArgs(["mcp", "--help"]).mcpAction).toBeUndefined();
-    expect(() => parseCliArgs(["mcp", "bogus"])).toThrow("mcp requires one of");
-  });
-
-  test("per-command help covers usage, options, examples, and related commands", () => {
-    const mcp = helpFor("mcp");
-    expect(mcp).toContain("nittle mcp restart [--yes]");
-    expect(mcp).toContain("--yes");
-    expect(mcp).toContain("Examples");
-    expect(mcp).toContain("See also: nittle update");
-    expect(helpFor("update")).toContain("--check");
-    expect(helpFor("setup")).toContain("--agents <ids>");
   });
 
   test("overview lists every command, common tasks, examples, and the docs footer", () => {
-    for (const text of ["Common tasks", "Examples", "nittle mcp restart", "nittle setup", "nittle cleanup", "nittle <command> --help", "https://nittle.dev/reference/cli/"]) {
+    for (const text of ["Common tasks", "Examples", "nittle cleanup", "nittle <command> --help", "https://nittle.dev/reference/cli/"]) {
       expect(USAGE).toContain(text);
     }
     expect(helpFor("review")).toBe(USAGE);

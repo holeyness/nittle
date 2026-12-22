@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/sve
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { REVIEW_SCHEMA_VERSION, type DiffResult, type ReviewRecord } from "$types";
 import App from "./App.svelte";
-import { WHATS_NEW } from "$lib/whatsNew";
 
 const diff: DiffResult = {
   ref: "feature/x → origin/main",
@@ -69,7 +68,6 @@ describe("App shell", () => {
       const path = String(input);
       if (path === "/api/diff") return jsonResponse(keyboardDiff, 200);
       if (path === "/api/comments") return jsonResponse({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] }, 200);
-      if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version }, 200);
       if (path === "/api/compile") return jsonResponse({ prompt: "compiled feedback" }, 200);
       if (path === "/api/viewed") {
         const viewed = JSON.parse(String(init?.body)).viewed as string[];
@@ -113,7 +111,6 @@ describe("App shell", () => {
       const path = String(input);
       if (path === "/api/diff") return jsonResponse(current, 200);
       if (path === "/api/comments") return jsonResponse({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] }, 200);
-      if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version }, 200);
       return jsonResponse({}, 404);
     }));
     render(App);
@@ -144,7 +141,6 @@ describe("App shell", () => {
       const path = String(input);
       if (path === "/api/diff") return jsonResponse(keyboardDiff, 200);
       if (path === "/api/comments") return jsonResponse({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] }, 200);
-      if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version }, 200);
       return jsonResponse({}, 404);
     }));
     render(App);
@@ -173,7 +169,6 @@ describe("App shell", () => {
         const path = String(input);
         if (path === "/api/diff") return jsonResponse(one, 200);
         if (path === "/api/comments") return jsonResponse({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] }, 200);
-        if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version }, 200);
         return jsonResponse({}, 404);
       }));
     }
@@ -248,7 +243,6 @@ describe("App shell", () => {
       const path = String(input);
       if (path === "/api/diff") return jsonResponse(diff, 200);
       if (path === "/api/comments") return jsonResponse(withUpdate, 200);
-      if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version }, 200);
       return jsonResponse({}, 404);
     }));
     render(App);
@@ -271,7 +265,6 @@ describe("App shell", () => {
       const path = String(input);
       if (path === "/api/diff") return jsonResponse(diff, 200);
       if (path === "/api/comments") return jsonResponse(reviewRecord, 200);
-      if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version }, 200);
       if (path === "/api/compile?summary=Draft%20note") return jsonResponse({ prompt: "Draft note" }, 200);
       return jsonResponse({}, 404);
     });

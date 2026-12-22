@@ -8,10 +8,7 @@ const TASKS: [string, string][] = [
   ["review the current changes", PRODUCT.name],
   ["review the last commit", `${PRODUCT.name} show`],
   ["block until feedback, prompt on stdout", `${PRODUCT.name} --wait`],
-  [`wire ${PRODUCT.name} into your coding agents`, `${PRODUCT.name} setup`],
-  ["after updating, reload the MCP server", `${PRODUCT.name} mcp restart`],
   ["reclaim stuck or finished reviews", `${PRODUCT.name} cleanup`],
-  ["something looks off with the plugin", `${PRODUCT.name} doctor`],
 ];
 
 const TOPICS = Object.keys(COMMAND_HELP) as HelpTopic[];

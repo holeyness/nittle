@@ -18,7 +18,7 @@ async function openOnLine(page: Page, url: string): Promise<void> {
 
 test("an unsent comment survives Escape and a reload, and is gone after Cancel", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     const appUrl = await url;
     await openOnLine(page, appUrl);
@@ -54,7 +54,7 @@ test("an unsent comment survives Escape and a reload, and is gone after Cancel",
 
 test("sending a comment clears its draft, and editing another comment keeps the first one's text", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await openOnLine(page, await url);
     await page.keyboard.press("c");
@@ -85,7 +85,7 @@ test("sending a comment clears its draft, and editing another comment keeps the 
 
 test("text typed a moment before a reload still makes it to the server", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await openOnLine(page, await url);
     await page.keyboard.press("c");

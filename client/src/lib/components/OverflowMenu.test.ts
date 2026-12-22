@@ -8,7 +8,6 @@ const actions = {
   onToggleSplit: vi.fn(),
   onToggleWrap: vi.fn(),
   onToggleTheme: vi.fn(),
-  onWhatsNew: vi.fn(),
   onHelp: vi.fn(),
 };
 
@@ -43,7 +42,6 @@ describe("OverflowMenu", () => {
       "Side-by-side (all files) s",
       "Wrap lines w",
       "Toggle theme t",
-      "What's new gw",
       "Keyboard shortcuts ?",
     ]);
 

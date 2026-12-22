@@ -10,10 +10,8 @@ import {
   handlePostComments,
   handlePostViewed,
   handleGetCompile,
-  handleGetUpdate,
 } from "./handlers";
 import { handleGetFile, handleGetRaw, serveStatic, notFound } from "./fileHandlers";
-import { handleGetState, handlePostState } from "./stateHandlers";
 import { handleGetDrafts, handlePostDrafts } from "./draftHandlers";
 import { handleGetLegacyReview, handleGetReview, handleLegacyReview, handleReviewOutcome, handleReviewReply, handleReviewStatus } from "./reviewHandlers";
 import { handleGetInterdiff } from "./interdiffHandlers";
@@ -48,8 +46,6 @@ function route(ctx: ServerContext, req: Request): Response | Promise<Response> {
     if (pathname === "/api/history") return handleGetHistory(ctx, new URL(req.url));
     if (pathname === "/api/comments") return handleGetComments(ctx);
     if (pathname === "/api/compile") return handleGetCompile(ctx, new URL(req.url));
-    if (pathname === "/api/update") return handleGetUpdate(ctx);
-    if (pathname === "/api/state") return handleGetState();
     if (pathname === "/api/drafts") return handleGetDrafts(ctx);
     if (pathname === "/api/file") return handleGetFile(ctx, new URL(req.url));
     if (pathname === "/api/raw") return handleGetRaw(ctx, new URL(req.url));
@@ -69,7 +65,6 @@ function route(ctx: ServerContext, req: Request): Response | Promise<Response> {
     if (pathname === "/api/target") return handlePostTarget(ctx, req, new URL(req.url));
     if (pathname === "/api/comments") return handlePostComments(ctx, req);
     if (pathname === "/api/viewed") return handlePostViewed(ctx, req);
-    if (pathname === "/api/state") return handlePostState(req);
     if (pathname === "/api/drafts") return handlePostDrafts(ctx, req);
     if (pathname === "/api/review/outcome") return handleReviewOutcome(req, ctx);
     if (pathname === "/api/review/reply") return handleReviewReply(req);

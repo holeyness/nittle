@@ -28,7 +28,7 @@ async function writeComment(page: Page, text: string): Promise<void> {
 
 test("a held d never deletes, and dd offers an undo that brings the comment back", async ({ page }) => {
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();
@@ -65,7 +65,7 @@ test("a held d never deletes, and dd offers an undo that brings the comment back
 test("e, R, yy, dd and { } act on the comment under the cursor", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const fixture = makeFixture(FILES);
-  const { server, url } = startPreview(fixture, { seenWhatsNew: true });
+  const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
     await expect(page.locator("tr.diff-row").first()).toBeVisible();

@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import type { DiffResult } from "$types";
 import App from "../../../App.svelte";
-import { WHATS_NEW } from "$lib/whatsNew";
 
 const diffFixture: DiffResult = {
   ref: "feature/ws → origin/main",
@@ -88,7 +87,6 @@ describe("IntelliJ-style ignore whitespace UI", () => {
         const path = String(input);
         if (path === "/api/diff") return jsonResponse(diffFixture);
         if (path === "/api/comments") return jsonResponse({ meta: { ref: "HEAD", createdAt: "", updatedAt: "" }, viewed: [], comments: [] });
-        if (path === "/api/state") return jsonResponse({ seenVersion: WHATS_NEW.version });
         return jsonResponse({}, 404);
       }),
     );
