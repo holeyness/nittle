@@ -29,11 +29,24 @@
   border-bottom: 1px solid var(--divider);
   font-size: 12px;
 }
+/* as wide as the longest line, mounted or not: 66px gutter, 4px + 8px code padding */
+.split-rows {
+  width: max-content;
+  min-width: max(100%, calc(var(--columns) * 1ch + 78px));
+}
+.wrap .split-rows {
+  width: 100%;
+  min-width: 0;
+}
+.split-hunk {
+  box-sizing: border-box;
+  width: 100cqw;
+  height: 30px;
+}
 .split-line {
   display: grid;
   grid-template-columns: 66px minmax(0, 1fr);
-  width: max(100%, var(--split-code-width, 0px));
-  min-width: 100%;
+  width: 100%;
   height: 21px;
   min-height: 21px;
 }
@@ -55,6 +68,9 @@
   align-items: start;
   background: var(--surface);
   border-right: 1px solid var(--divider);
+}
+.split-gutter > * {
+  height: 21px; /* the gutter must never be what makes a row taller */
 }
 .split-gutter .bubble-gutter {
   width: 22px;
@@ -86,7 +102,8 @@
 .split-comment-slot {
   position: sticky;
   left: 0;
-  min-width: 0;
+  box-sizing: border-box;
+  width: 100cqw;
   padding: 4px 8px 8px;
   background: var(--surface);
 }

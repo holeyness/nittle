@@ -25,7 +25,8 @@ const messageOf = (err: unknown): string =>
   err instanceof Error ? err.message : String(err);
 
 export function createDiffStore(deps: Deps = { getDiff, switchTarget: switchTargetApi }) {
-  let state = $state<DiffState>({ status: "idle" });
+  // raw: a diff is replaced, never edited, and wrapping every line in a proxy is slow
+  let state = $state.raw<DiffState>({ status: "idle" });
   let refreshFailed = $state(false);
   let refreshing = $state(false);
   let switching = $state(false);

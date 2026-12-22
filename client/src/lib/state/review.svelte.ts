@@ -90,6 +90,8 @@ export function createReviewStore(deps: ReviewDeps = realDeps, initialReviewId?:
     if (gen !== generation) return; // invalidated by a reviewId change
     if (!next) return;
     if (record && updatedAtOf(next) < updatedAtOf(record)) return; // stale response
+    // adopting an identical record would still re-render every comment
+    if (isRecord(next) && isRecord(record) && next.id === record.id && next.updatedAt === record.updatedAt) return;
     adopt(next, true);
   }
 

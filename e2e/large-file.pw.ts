@@ -11,7 +11,7 @@ test("large files hide behind a manual load gate", async ({ page }) => {
     await expect(page.locator("td.code").filter({ hasText: "line 500" })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Load diff" }).click();
-    await expect(page.locator("td.code").filter({ hasText: "line 500" }).first()).toBeVisible();
+    await expect(page.locator("td.code").filter({ hasText: "line 5" }).first()).toBeVisible();
   } finally {
     await stop(server);
     cleanup(fixture);

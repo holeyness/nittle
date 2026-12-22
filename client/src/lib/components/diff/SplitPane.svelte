@@ -3,6 +3,7 @@
   import { getAppState } from "$lib/state/context";
   import { addDraftKey } from "$lib/state/draftKeys";
   import type { SplitDisplayRow } from "$lib/diff/splitRows";
+  import type { RowWindow } from "$lib/diff/rowWindow.svelte";
   import { markRange, type CharRange } from "$lib/diff/wordDiff";
   import { markHits } from "$lib/diff/search";
   import {
@@ -20,14 +21,15 @@
 
   interface Props {
     file: DiffFile;
-    rows: SplitDisplayRow[];
+    win: RowWindow<SplitDisplayRow>;
+    columns: number; // the longest line on this side
     side: Side;
     id: string;
     highlighted: (line: DiffLine, side?: Side) => string;
     annotations?: DiffAnnotations;
   }
 
-  let { file, rows, side, id, highlighted, annotations = PLAIN_ANNOTATIONS }: Props = $props();
+  let { file, win, columns, side, id, highlighted, annotations = PLAIN_ANNOTATIONS }: Props = $props();
   const { ui, comments, cursor, search, prefs } = getAppState();
   const here = $derived(cursor.posFor(file.path));
   const fileComments = $derived(comments.comments.filter((comment) => comment.file === file.path));
@@ -85,7 +87,10 @@
   use:horizontalWheel
 >
   <div class="split-label">{side === "old" ? "Old" : "New"}</div>
-  {#each rows as row (row.key)}
+  <div class="split-rows" style="--columns:{columns}" data-rows>
+  {#each win.rows as row (row.key)}
+    {@const gap = win.gapBefore(row)}
+    {#if gap}<div style="height:{gap}px" data-row-gap></div>{/if}
     {#if row.kind === "header"}
       {#if !hideFullFileHeader}
         <div class="split-hunk" title={row.text}>
@@ -110,6 +115,7 @@
         class:ws-only={annotations.whitespaceHunks.has(hunkOfRowKey(row.key))}
         class:range-selected={selected}
         class:in-range={ranged}
+        style:min-height={prefs.wrap ? `${win.heightOf(row)}px` : undefined}
         data-oldline={side === "old" ? number ?? "" : ""}
         data-newline={side === "new" ? number ?? "" : ""}
       >
@@ -139,16 +145,16 @@
           {/if}
         </div>
         <div class="code code-{line?.type ?? 'empty'}">
-          {#if moved?.first}<MovedMarker mark={moved} />{/if}<span class="code-inner" data-lsp-side={lsp?.side} data-lsp-line={lsp?.line}>{#if line}{@html renderCode(line, row.marks)}{/if}</span>
+          {#if moved?.first}<MovedMarker mark={moved} />{/if}<span class="code-inner" use:win.measure={prefs.wrap ? row.key : null} data-lsp-side={lsp?.side} data-lsp-line={lsp?.line}>{#if line}{@html renderCode(line, row.marks)}{/if}</span>
         </div>
       </div>
     {:else}
       {@const line = side === "old" ? row.pair.left : row.pair.right}
       {@const list = side === "old" ? row.oldComments : row.newComments}
       {@const adding = side === "old" ? row.oldAdding : row.newAdding}
-      <div class="split-comment-slot">
+      <div class="split-comment-slot" style="min-height:{win.heightOf(row)}px">
         {#if list.length || adding}
-          <div class="comment-box">
+          <div class="comment-box" use:win.measure={row.key}>
             {#if list.length}
               <CommentThread comments={list} />
             {/if}
@@ -165,4 +171,6 @@
       </div>
     {/if}
   {/each}
+  {#if win.tail}<div style="height:{win.tail}px" data-row-gap></div>{/if}
+  </div>
 </section>

@@ -17,7 +17,7 @@ const BOLD = 2;
 
 let core: Promise<HighlighterCore> | null = null;
 
-function highlighter(): Promise<HighlighterCore> {
+export function highlighter(): Promise<HighlighterCore> {
   core ??= createHighlighterCore({ themes: [SYNTAX_THEME], langs: [], engine: createOnigurumaEngine(import("shiki/wasm")) });
   return core;
 }

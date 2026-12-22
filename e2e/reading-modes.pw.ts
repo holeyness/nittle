@@ -13,7 +13,7 @@ test("split view, wrap, and sanitized markdown preview", async ({ page }) => {
     await gotoApp(page, await url);
 
     // side-by-side toggle renders the split table
-    await page.getByRole("button", { name: "Side-by-side view", exact: true }).click();
+    await page.getByTitle("Toggle side-by-side vs unified diff").click();
     await expect(page.locator(".split-diff").first()).toBeVisible();
 
     // wrap toggle applies the wrap class

@@ -1,16 +1,12 @@
 // syntax highlighting for a diff file. each hunk side is tokenized as one block (not per line) so
 // multi-line constructs and embedded languages (a svelte <script>, a vue <style>) keep their
 // context; the new-side file text, when given, seeds each hunk with the grammar state it starts in.
-import type { DiffFile, DiffHunk, DiffLine } from "$types";
+import type { DiffFile, DiffLine } from "$types";
+import { linesBefore } from "./hunkContext";
 import { languageFor } from "./languages";
 import { highlighterFor, highlightLines, stateAfter, type GrammarState } from "./highlighter";
 
 export type LineHtml = Map<DiffLine, string>;
-
-const PURE_DELETION = /\+(\d+),0\b/;
-// seeding tokenizes every line before the deepest hunk on the main thread (~0.1ms/line); past
-// this it isn't worth the stall or the fetch.
-const MAX_CONTEXT_LINES = 4000;
 
 function isSharedContext(line: DiffLine): boolean {
   return line.type === "context" && line.oldLine != null && line.newLine != null && line.oldContent === undefined;
@@ -18,22 +14,6 @@ function isSharedContext(line: DiffLine): boolean {
 
 function needsOldOutput(line: DiffLine): boolean {
   return line.type === "deletion" || line.newLine == null || line.oldContent !== undefined;
-}
-
-// how many new-side lines come before the hunk.
-function linesBefore(hunk: DiffHunk): number {
-  const first = hunk.lines.find((l) => l.newLine != null)?.newLine;
-  if (first != null) return first - 1;
-  return Number(PURE_DELETION.exec(hunk.header)?.[1] ?? 0);
-}
-
-// modified files whose hunks start mid-file need the full text to know their starting context —
-// decided before fetching, so files without a grammar or with hunks too deep to seed skip the request.
-export function needsFileText(file: DiffFile): boolean {
-  if (file.changeType !== "modified" && file.changeType !== "renamed") return false;
-  if (!languageFor(file.path)) return false;
-  const deepest = Math.max(0, ...file.hunks.map(linesBefore));
-  return deepest > 0 && deepest <= MAX_CONTEXT_LINES;
 }
 
 export interface SideLineHtml {

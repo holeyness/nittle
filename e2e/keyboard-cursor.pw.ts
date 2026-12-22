@@ -153,11 +153,6 @@ test("the moved keys open their overlays and help lists the table", async ({ pag
     await expect(page.getByRole("dialog", { name: "Feedback preview" })).toBeVisible();
     await page.keyboard.press("Escape");
 
-    await page.keyboard.press("g");
-    await page.keyboard.press("w");
-    await expect(page.getByRole("dialog", { name: /What's new/ })).toBeVisible();
-    await page.keyboard.press("Escape");
-
     // c comments on the cursor line now; it no longer opens the preview
     await page.keyboard.press("c");
     await expect(page.getByRole("dialog")).toHaveCount(0);

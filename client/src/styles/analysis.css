@@ -91,8 +91,8 @@
 }
 
 /* whitespace-only hunks: dim the changed rows, keep the header readable */
-.ws-only .row-addition,
-.ws-only .row-deletion {
+tr.ws-only.row-addition,
+tr.ws-only.row-deletion {
   opacity: 0.5;
 }
 .ws-label {

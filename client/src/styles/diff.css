@@ -20,7 +20,26 @@
   font-size: 12px;
 }
 
-/* unified diff table */
+/* rowWindow.svelte.ts keeps the reading position itself; the browser's anchoring would treat the
+   resized gaps between mounted rows as content moving and scroll away. */
+.split-rows,
+.diff-table {
+  overflow-anchor: none;
+}
+
+/* unified diff table. row heights and column widths cannot depend on which rows are mounted. */
+.diff-table .diff-row {
+  height: 21px;
+}
+.diff-table .hunk-header {
+  height: 30px;
+}
+.diff-table .diff-row .lineno {
+  min-width: calc(var(--digits) * 1ch + 16px);
+}
+.diff-scroll:not(.wrap) > .diff-table .code {
+  min-width: calc((var(--columns) + 1) * 1ch + 20px);
+}
 .diff-table {
   width: 100%;
   border-collapse: collapse;
@@ -81,12 +100,12 @@
   text-align: center;
 }
 .bubble-btn {
-  display: inline-flex;
+  display: flex; /* inline, its baseline would stretch the row past 21px */
   align-items: center;
   justify-content: center;
   width: 18px;
   height: 18px;
-  margin-top: 1px;
+  margin: 1px auto 0;
   border-radius: 4px;
   color: var(--accent);
   background: var(--surface-2);

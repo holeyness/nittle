@@ -27,6 +27,7 @@
   import HoverCard from "$lib/components/lsp/HoverCard.svelte";
   import UndoToast from "$lib/components/UndoToast.svelte";
   import LspToast from "$lib/components/lsp/LspToast.svelte";
+  import { warmHighlighter } from "$lib/diff/highlightClient";
   import { lspPointer } from "$lib/lsp/pointer";
 
   // compose the domain stores once at the root and share them through context.
@@ -42,6 +43,7 @@
   useCursorReconcile();
 
   onMount(() => {
+    warmHighlighter();
     void diff.load();
     void app.history.load();
     void app.review.load();

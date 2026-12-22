@@ -38,10 +38,10 @@ test("gf, Ctrl+p, folds and gv from the keyboard", async ({ page }) => {
     await page.keyboard.press("Control+p");
     const input = page.getByRole("textbox", { name: "Go to file" });
     await expect(input).toBeFocused();
-    await expect(page.getByRole("option")).toHaveCount(3);
+    await expect(page.locator("[data-file-picker-list]").getByRole("option")).toHaveCount(3);
     await page.keyboard.type("sk");
-    await expect(page.getByRole("option")).toHaveCount(1);
-    await expect(page.getByRole("option")).toContainText("src/keymap.ts");
+    await expect(page.locator("[data-file-picker-list]").getByRole("option")).toHaveCount(1);
+    await expect(page.locator("[data-file-picker-list]").getByRole("option")).toContainText("src/keymap.ts");
     await page.keyboard.press("Enter");
     await expect(input).toHaveCount(0);
     await expect(page.locator("[data-cursor-file]")).toContainText("src/keymap.ts");

@@ -99,9 +99,9 @@ test.describe("code navigation (real typescript-language-server)", () => {
 
   async function ctrlClick(page: Page, file: string, line: number, word: string, side = "new"): Promise<void> {
     const at = await wordPoint(page, file, line, word, side);
-    await page.keyboard.down("Control");
+    await page.keyboard.down("ControlOrMeta");
     await page.mouse.click(at.x, at.y);
-    await page.keyboard.up("Control");
+    await page.keyboard.up("ControlOrMeta");
   }
 
   test("Ctrl+click goes to a definition in another changed file, and Ctrl+o returns", async ({ page }) => {

@@ -2,6 +2,7 @@
 // instantly (a smooth scroll per keystroke lags behind held keys and fights the sidebar's
 // smooth scroll, the #128 regression), and waits for lazily mounted rows to exist.
 
+import { syncRowWindows } from "./rowWindow.svelte";
 import { revealActiveMatchX } from "./revealMatchX";
 
 export const REVEAL_MARGIN_PX = 72;
@@ -37,13 +38,17 @@ function attempt(target: RevealTarget): boolean {
   const paneRect = pane.getBoundingClientRect();
   if (target.kind === "file") {
     pane.scrollTo({ top: pane.scrollTop + section.getBoundingClientRect().top - paneRect.top, behavior: "instant" });
+    syncRowWindows();
     return true;
   }
   const row = section.querySelector<HTMLElement>("[data-cursor]");
   if (!row) return false;
   const header = section.querySelector<HTMLElement>("[data-file-header]");
   const delta = scrollDelta(row.getBoundingClientRect(), paneRect, header?.offsetHeight ?? 0);
-  if (delta !== 0) pane.scrollTo({ top: pane.scrollTop + delta, behavior: "instant" });
+  if (delta !== 0) {
+    pane.scrollTo({ top: pane.scrollTop + delta, behavior: "instant" });
+    syncRowWindows();
+  }
   if (target.kind === "match") revealActiveMatchX(row);
   return true;
 }
@@ -52,10 +57,14 @@ function attempt(target: RevealTarget): boolean {
 export function revealCursor(target: RevealTarget): () => void {
   let frame = 0;
   let id = 0;
+  let cancelled = false;
   const tick = (): void => {
-    if (attempt(target) || ++frame >= REVEAL_MAX_FRAMES) return;
+    if (cancelled || attempt(target) || ++frame >= REVEAL_MAX_FRAMES) return;
     id = requestAnimationFrame(tick);
   };
-  id = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(id);
+  queueMicrotask(tick); // before the next paint, so a file never shows at the wrong place first
+  return () => {
+    cancelled = true;
+    cancelAnimationFrame(id);
+  };
 }

@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
+import { PRODUCT } from "../src/core/product";
 
 const REPO_ROOT = process.cwd();
 const URL_PATTERN = /http:\/\/127\.0\.0\.1:\d+\/\?review=[\w-]+/;
@@ -112,7 +113,16 @@ export function stop(server: ChildProcess): Promise<void> {
   });
 }
 
-export async function gotoApp(page: Page, url: string): Promise<void> {
+// most specs were written against stacked, unified hunks; `defaultLayout` opens the app as a
+// reader first sees it (one full file, side by side).
+export async function gotoApp(page: Page, url: string, options: { defaultLayout?: boolean } = {}): Promise<void> {
+  if (!options.defaultLayout) {
+    await page.addInitScript((prefix) => {
+      for (const [name, value] of [["view", "all"], ["split", "false"], ["full-file", "false"]]) {
+        if (localStorage.getItem(`${prefix}-${name}`) === null) localStorage.setItem(`${prefix}-${name}`, value!);
+      }
+    }, PRODUCT.name);
+  }
   await page.goto(url);
 }
 

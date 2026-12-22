@@ -12,7 +12,7 @@ test("chosen pane widths return after viewport and sidebar constraints relax", a
   const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
-    await page.getByRole("button", { name: "Side-by-side view", exact: true }).click();
+    await page.getByTitle("Toggle side-by-side vs unified diff").click();
     const divider = page.getByRole("separator", { name: "Old version pane width" });
     const ratioKey = `${PRODUCT.name}-split-ratio`;
 

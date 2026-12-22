@@ -134,7 +134,7 @@ test("split range dragging, wheel edges, cancellation and saved divider width", 
   const fixture = makeFixture([{ path: "long.ts", base, work }]);
   const { server, url } = startPreview(fixture);
   try {
-    await gotoApp(page, await url);
+    await gotoApp(page, await url, { defaultLayout: true });
     const old = page.getByRole("region", { name: "Old version of long.ts", exact: true });
     const fresh = page.getByRole("region", { name: "New version of long.ts", exact: true });
     const divider = page.getByRole("separator", { name: "Old version pane width" });

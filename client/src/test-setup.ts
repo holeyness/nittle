@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom/vitest";
+import type { HighlightJob } from "$lib/diff/highlightJobs";
 
 // jsdom lacks Blob.stream (shiki's inlined wasm decompresses through it)
 if (typeof Blob.prototype.stream !== "function") {
@@ -42,4 +43,21 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     unobserve(): void {}
     disconnect(): void {}
   };
+}
+
+// jsdom does no layout, so there is nothing to scroll
+if (typeof Element.prototype.scrollTo !== "function") {
+  Element.prototype.scrollTo = function scrollTo(): void {};
+}
+
+// jsdom has no workers: run the highlight jobs in place
+if (typeof globalThis.Worker === "undefined") {
+  globalThis.Worker = class {
+    onmessage: ((event: MessageEvent) => void) | null = null;
+    postMessage({ id, job }: { id: number; job: HighlightJob }): void {
+      void import("$lib/diff/highlightJobs")
+        .then(({ runHighlightJob }) => runHighlightJob(job))
+        .then((result) => this.onmessage?.({ data: { id, result } } as MessageEvent));
+    }
+  } as unknown as typeof Worker;
 }

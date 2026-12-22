@@ -1,11 +1,15 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import type { DiffFile, DiffLine, CommentTag } from "$types";
   import { getAppState } from "$lib/state/context";
   import { addDraftKey } from "$lib/state/draftKeys";
   import { createFileHighlight } from "$lib/diff/fileHighlight.svelte";
-  import { hunkMarks, markRange, type CharRange } from "$lib/diff/wordDiff";
+  import { markRange, type CharRange } from "$lib/diff/wordDiff";
   import { markHits } from "$lib/diff/search";
-  import { commentsForLine, inSavedRange, isPending, isAddingAt, rawLine, newComment, selectedRange, suggestionFor, type Side } from "$lib/diff/threads";
+  import { inSavedRange, isPending, rawLine, newComment, selectedRange, suggestionFor, type Side } from "$lib/diff/threads";
+  import { anchorOf, unifiedRows, withUnifiedComments } from "$lib/diff/unifiedRows";
+  import { createRowWindow } from "$lib/diff/rowWindow.svelte";
+  import { widest } from "$lib/diff/columns";
   import { startSelect } from "$lib/diff/selectDrag";
   import { cursorOnLine } from "$lib/state/cursorSteps";
   import { PLAIN_ANNOTATIONS, type DiffAnnotations } from "$lib/diff/annotations";
@@ -23,18 +27,28 @@
   const SIGN: Record<DiffLine["type"], string> = { addition: "+", deletion: "−", context: " " };
   const fileComments = $derived(comments.comments.filter((c) => c.file === file.path));
 
+  const codeRows = $derived(unifiedRows(file, prefs.ignoreWhitespace));
+  const rows = $derived(annotations.readonly ? codeRows : withUnifiedComments(codeRows, file.path, comments.comments, ui.adding));
+  const lines = $derived(file.hunks.flatMap((hunk) => hunk.lines));
+  const columns = $derived(widest(lines.map((l) => l.content)));
+  const digits = $derived(String(lines.reduce((max, l) => Math.max(max, l.oldLine ?? 0, l.newLine ?? 0), 0)).length);
+  const win = createRowWindow({
+    rows: () => rows,
+    wrap: () => prefs.wrap,
+    hideHeaders: () => hideFullFileHeader,
+    hasCursor: (row) => row.kind === "code" && cursorOnLine(here, row.line),
+    isLine: (row, side, line) => row.kind === "code" && (side === "old" ? row.line.oldLine : row.line.newLine) === line,
+  });
+  $effect(() => {
+    void codeRows;
+    untrack(win.forgetUnmounted);
+  });
+
   function render(line: DiffLine, marks: Map<DiffLine, CharRange>): string {
     const html = highlighted(line);
     const mark = marks.get(line);
     const marked = mark ? markRange(html, mark.start, mark.end, `wd wd-${line.type}`) : html;
     return markHits(marked, search.hitsFor(file.path, line.oldLine, line.newLine), search.active);
-  }
-
-  // additions + context anchor on the new side; deletions (and old-only ignored lines) anchor on old.
-  function anchorOf(line: DiffLine): { side: Side; line: number } | null {
-    if (line.newLine != null) return { side: "new", line: line.newLine };
-    if (line.oldLine != null) return { side: "old", line: line.oldLine };
-    return null;
   }
 
   function movedAt(line: DiffLine): MovedMark | null {
@@ -52,22 +66,25 @@
   }
 </script>
 
-<table class="diff-table">
-  {#each file.hunks as hunk, hi (hi)}
-    {@const marks = hunkMarks(hunk.lines, prefs.ignoreWhitespace)}
-    {@const whitespaceOnly = annotations.whitespaceHunks.has(hi)}
-    <tbody class:ws-only={whitespaceOnly}>
-      {#if (hunk.header || whitespaceOnly) && !hideFullFileHeader}
-        <tr class="hunk-header"><td colspan="4">{hunk.header}{#if whitespaceOnly}<span class="ws-label">whitespace only</span>{/if}</td></tr>
-      {/if}
-      {#each hunk.lines as line, li (li)}
+<table class="diff-table" style="--columns:{columns};--digits:{digits}" use:win.attach={file.path}>
+  <tbody>
+    {#each win.rows as row (row.key)}
+      {@const whitespaceOnly = annotations.whitespaceHunks.has(row.hunk)}
+      {@const gap = win.gapBefore(row)}
+      {#if gap}<tr style="height:{gap}px" data-row-gap><td colspan="4"></td></tr>{/if}
+      {#if row.kind === "header"}
+        {#if !hideFullFileHeader}
+          <tr class="hunk-header"><td colspan="4">{row.text}{#if whitespaceOnly}<span class="ws-label">whitespace only</span>{/if}</td></tr>
+        {/if}
+      {:else if row.kind === "code"}
+        {@const line = row.line}
         {@const a = annotations.readonly ? null : anchorOf(line)}
         {@const moved = movedAt(line)}
         {@const onCursor = cursorOnLine(here, line)}
         {@const selected = a ? isPending(ui.adding, ui.selecting, file.path, a.side, a.line) : false}
         {@const ranged = a ? inSavedRange(fileComments, a.side, a.line) : false}
         <tr
-          class="diff-row row-{line.type}{moved ? ' row-moved' : ''}{onCursor ? ' cursor-row' : ''}{selected ? ' range-selected' : ''}{ranged ? ' in-range' : ''}"
+          class="diff-row row-{line.type}{moved ? ' row-moved' : ''}{onCursor ? ' cursor-row' : ''}{selected ? ' range-selected' : ''}{ranged ? ' in-range' : ''}{whitespaceOnly ? ' ws-only' : ''}"
           data-cursor={onCursor ? "" : undefined}
           aria-current={onCursor ? "location" : undefined}
           data-oldline={line.oldLine ?? ""}
@@ -86,25 +103,21 @@
           </td>
           <td class="lineno" class:sel={a} onmousedown={a ? (e) => startSelect(e, ui, file.path, a.side, a.line) : undefined}>{line.oldLine ?? ""}</td>
           <td class="lineno" class:sel={a} onmousedown={a ? (e) => startSelect(e, ui, file.path, a.side, a.line) : undefined}>{line.newLine ?? ""}</td>
-          <td class="code">{#if moved?.first}<MovedMarker mark={moved} />{/if}<span class="sign">{SIGN[line.type]}</span><span class="code-inner" data-lsp-side={a?.side} data-lsp-line={a?.line}>{@html render(line, marks)}</span></td>
+          <td class="code" use:win.measure={prefs.wrap ? row.key : null}>{#if moved?.first}<MovedMarker mark={moved} />{/if}<span class="sign">{SIGN[line.type]}</span><span class="code-inner" data-lsp-side={a?.side} data-lsp-line={a?.line}>{@html render(line, row.marks)}</span></td>
         </tr>
-        {#if a}
-          {@const list = commentsForLine(fileComments, a.side, a.line)}
-          {@const adding = isAddingAt(ui.adding, file.path, a.side, a.line)}
-          {#if list.length > 0 || adding}
-            <tr class="comment-row">
-              <td class="comment-cell" colspan="4">
-                <div class="comment-box">
-                  {#if list.length > 0}<CommentThread comments={list} />{/if}
-                  {#if adding}
-                    <CommentEditor suggest={suggestionFor(file, ui.adding)} draftKey={ui.adding ? addDraftKey(ui.adding) : undefined} onSave={(text, tag) => saveAdd(a.side, line, text, tag)} onCancel={() => ui.cancelAdd()} />
-                  {/if}
-                </div>
-              </td>
-            </tr>
-          {/if}
-        {/if}
-      {/each}
-    </tbody>
-  {/each}
+      {:else}
+        <tr class="comment-row">
+          <td class="comment-cell" colspan="4">
+            <div class="comment-box" use:win.measure={row.key}>
+              {#if row.comments.length > 0}<CommentThread comments={row.comments} />{/if}
+              {#if row.adding}
+                <CommentEditor suggest={suggestionFor(file, ui.adding)} draftKey={ui.adding ? addDraftKey(ui.adding) : undefined} onSave={(text, tag) => saveAdd(row.anchor.side, row.line, text, tag)} onCancel={() => ui.cancelAdd()} />
+              {/if}
+            </div>
+          </td>
+        </tr>
+      {/if}
+    {/each}
+    {#if win.tail}<tr style="height:{win.tail}px" data-row-gap><td colspan="4"></td></tr>{/if}
+  </tbody>
 </table>

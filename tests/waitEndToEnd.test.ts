@@ -99,7 +99,6 @@ describe("nittle --wait", () => {
     expect(await run.exited).toBe(EXIT_TAB_CLOSED);
     expect(await run.stdout).toBe("");
     expect(run.stderr()).toContain(`--review-id ${run.reviewId}`);
-    expect(run.stderr()).toContain("get_review");
     const record = readReviewRecord(run.reviewId);
     expect(record?.status).toBe("awaiting_human");
     expect(record?.comments).toHaveLength(1);

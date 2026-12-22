@@ -34,9 +34,15 @@ export function newComment(fields: Omit<Comment, "id" | "createdAt">): Comment {
   return { ...fields, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
 }
 
-// line comments anchored at (side, line); a thread renders once, below its END line.
-export function commentsForLine(comments: Comment[], side: Side, line: number): Comment[] {
-  return comments.filter((c) => c.line != null && sideOf(c) === side && endOf(c) === line);
+// a file's line comments keyed by "side:line"; a thread renders once, below its END line.
+export function lineComments(comments: Comment[], path: string): Map<string, Comment[]> {
+  const at = new Map<string, Comment[]>();
+  for (const c of comments) {
+    if (c.file !== path || c.line == null) continue;
+    const key = `${sideOf(c)}:${endOf(c)}`;
+    at.set(key, [...(at.get(key) ?? []), c]);
+  }
+  return at;
 }
 
 export function fileComments(comments: Comment[]): Comment[] {

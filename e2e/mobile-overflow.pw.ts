@@ -11,10 +11,10 @@ test("phone top bar keeps every review tool reachable without page overflow", as
     await gotoApp(page, await url);
 
     const more = page.getByRole("button", { name: "More tools" });
-    const desktopSplit = page.locator("header").getByRole("button", { name: "Side-by-side view", exact: true });
+    const desktopWrap = page.locator("header").getByRole("button", { name: "Wrap lines", exact: true });
     await expect(more).toBeVisible();
     await expect(page.getByRole("button", { name: /Review menu/ })).toBeVisible();
-    await expect(desktopSplit).toBeHidden();
+    await expect(desktopWrap).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 
     await more.click();
@@ -45,7 +45,7 @@ test("phone top bar keeps every review tool reachable without page overflow", as
 
     await page.setViewportSize({ width: 1024, height: 768 });
     await expect(more).toBeHidden();
-    await expect(desktopSplit).toBeVisible();
+    await expect(desktopWrap).toBeVisible();
   } finally {
     await stop(server);
     cleanup(fixture);

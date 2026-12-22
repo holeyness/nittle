@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { DiffFile, DiffLine } from "$types";
-import { highlightFile, needsFileText } from "./highlight";
+import { highlightFile } from "./highlight";
+import { needsFileText } from "./hunkContext";
 
 const KEYWORD = "var(--syn-keyword)";
 
@@ -143,8 +144,7 @@ describe("needsFileText", () => {
     expect(needsFileText(file("a.ts", [ctx(1, 1, "x")]))).toBe(false);
   });
 
-  it("skips the fetch when there's no grammar or the hunk is too deep to seed", () => {
-    expect(needsFileText(file("notes.unknownext", svelteHunk()))).toBe(false);
+  it("skips the fetch when the hunk is too deep to seed", () => {
     expect(needsFileText(file("gen.ts", [ctx(9001, 9001, "x")]))).toBe(false);
   });
 

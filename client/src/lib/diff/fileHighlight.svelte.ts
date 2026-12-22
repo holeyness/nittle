@@ -1,7 +1,14 @@
 import type { DiffFile, DiffLine } from "$types";
 import { getFile } from "$lib/api/meta";
 import { escapeHtml } from "./html";
-import { highlightFile, needsFileText, type SideLineHtml } from "./highlight";
+import { highlight } from "./highlightClient";
+import { needsFileText } from "./hunkContext";
+
+type LineHtml = Map<DiffLine, string>;
+interface SideLineHtml {
+  html: LineHtml;
+  oldHtml: LineHtml;
+}
 
 // completed highlights keyed by DiffFile identity; auto-evicts when a diff refreshes or switches
 // target, and stays valid across theme swaps because SYNTAX_THEME uses CSS custom properties.
@@ -17,6 +24,16 @@ function loadText(file: DiffFile, signal: AbortSignal): Promise<{ text: string |
   );
 }
 
+async function highlightSides(file: DiffFile, text: string | null): Promise<SideLineHtml> {
+  const { html, oldHtml } = await highlight({ kind: "diff", file, text });
+  const sides: SideLineHtml = { html: new Map(), oldHtml: new Map() };
+  file.hunks.flatMap((hunk) => hunk.lines).forEach((line, i) => {
+    if (html[i] !== undefined) sides.html.set(line, html[i]);
+    if (oldHtml[i] !== undefined) sides.oldHtml.set(line, oldHtml[i]);
+  });
+  return sides;
+}
+
 // reactive per-line html for the current file: synchronous on cache hit, escaped plain text
 // until its highlight lands on first visit.
 export function createFileHighlight(current: () => DiffFile): (line: DiffLine, side?: "old" | "new") => string {
@@ -30,7 +47,7 @@ export function createFileHighlight(current: () => DiffFile): (line: DiffLine, s
     loadText(file, controller.signal)
       .then(async ({ text, cacheable }) => {
         if (controller.signal.aborted) return;
-        const sides = await highlightFile(file, text);
+        const sides = await highlightSides(file, text);
         if (cacheable) highlightCache.set(file, sides);
         if (!controller.signal.aborted) result = { file, sides };
       })

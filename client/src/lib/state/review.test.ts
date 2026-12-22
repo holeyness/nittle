@@ -78,6 +78,14 @@ describe("review store — load", () => {
 });
 
 describe("review store — polling", () => {
+  it("keeps the current record when nothing changed, so comments are not re-rendered", async () => {
+    const s = createReviewStore(deps({ getReview: async () => rec() }), "r1");
+    await s.load();
+    const before = s.record;
+    await s.poll();
+    expect(s.record).toBe(before);
+  });
+
   it("ignores an older updatedAt response", async () => {
     let n = 0;
     const s = createReviewStore(deps({

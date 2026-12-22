@@ -115,7 +115,7 @@ test("stepping scrolls to a match in a later hunk and a selection prefills the b
   const { server, url } = startPreview(fixture);
   try {
     await open(page, url);
-    await page.locator("[data-file-path='a.ts'] .code-inner").first().dblclick();
+    await page.locator("[data-file-path='a.ts'] .code-inner span", { hasText: "const" }).first().dblclick();
     await page.keyboard.press("/");
     await expect(page.getByLabel("Search this file")).toHaveValue("const");
     await page.keyboard.press("Escape");

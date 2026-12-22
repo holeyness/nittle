@@ -50,6 +50,11 @@ export function pagePosition(direction: 1 | -1, count: number): CursorPos | null
 
   const target = from.center + direction * count * pane.clientHeight * PAGE_FRACTION;
   if (target < rows[0]!.top || target > rows[rows.length - 1]!.bottom) return null;
+  // between mounted rows the nearest one is not the right one
+  for (const gap of pane.querySelectorAll("[data-row-gap]")) {
+    const r = gap.getBoundingClientRect();
+    if (target > r.top && target < r.bottom) return null;
+  }
   const best = rows.reduce((a, c) => (Math.abs(c.center - target) < Math.abs(a.center - target) ? c : a));
   return best.el === current ? null : best.pos;
 }

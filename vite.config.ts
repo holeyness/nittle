@@ -62,6 +62,7 @@ export default defineConfig({
     fs: { allow: [rootDir] },
     proxy: { "/api": createApiProxy(apiTarget) },
   },
+  worker: { format: "es" }, // grammars are lazy chunks
   build: {
     outDir: resolve(rootDir, "dist/client"),
     emptyOutDir: true,
