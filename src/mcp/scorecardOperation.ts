@@ -5,7 +5,7 @@ import { analyzeDiff, churnBaseFor } from "../core/analysis/analyzeDiff";
 import { readReviewRecord } from "../core/reviewRecords";
 import { loadReviewTarget } from "../core/reviewTarget";
 
-export function scorecardForReview(reviewId: string): ReviewScorecard {
+export function scorecardForReview(reviewId: string): Promise<ReviewScorecard> {
   const record = readReviewRecord(reviewId);
   if (!record) throw new Error("review record not found");
   const { cwd, spec } = record.target;

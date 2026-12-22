@@ -11,10 +11,10 @@ let card: ReviewScorecard;
 const fileOf = (path: string) => card.files.find((f) => f.path === path)!;
 const category = (id: string) => card.categories.find((c) => c.id === id)!;
 
-beforeAll(() => {
+beforeAll(async () => {
   repo = makeCsharpRepo();
   const loaded = loadReviewTarget(repo);
-  card = analyzeDiff(loaded.diff, { cwd: repo, newRef: loaded.newRef, churnBase: churnBaseFor(loaded.meta) });
+  card = await analyzeDiff(loaded.diff, { cwd: repo, newRef: loaded.newRef, churnBase: churnBaseFor(loaded.meta) });
 }, SETUP_TIMEOUT_MS);
 afterAll(() => rmSync(repo, { recursive: true, force: true }));
 

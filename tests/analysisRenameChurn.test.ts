@@ -29,9 +29,9 @@ beforeAll(() => {
 afterAll(() => rmSync(repo, { recursive: true, force: true }));
 
 describe("analyzeDiff churn for renames", () => {
-  it("counts the old path's history against the renamed file", () => {
+  it("counts the old path's history against the renamed file", async () => {
     const loaded = loadReviewTarget(repo, "staged");
-    const card = analyzeDiff(loaded.diff, { cwd: repo, newRef: loaded.newRef, churnBase: churnBaseFor(loaded.meta) });
+    const card = await analyzeDiff(loaded.diff, { cwd: repo, newRef: loaded.newRef, churnBase: churnBaseFor(loaded.meta) });
     const file = card.files.find((f) => f.path === "renamed.ts")!;
     expect(loaded.diff.files[0]!.oldPath).toBe("hot.ts");
     expect(file.churn).toBe(HOT_COMMITS);

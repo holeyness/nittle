@@ -49,12 +49,12 @@ function isReindent(block: MovedBlock, byPath: Map<string, WhitespaceFile>): boo
 }
 
 // a renamed file's history lives under its old path; count that and attribute it to the new path
-function renamedChurn(files: DiffFile[], cwd: string, base: string | null): Record<string, number> {
-  const counts = fileChurn(files.map((f) => f.oldPath ?? f.path), cwd, base);
+async function renamedChurn(files: DiffFile[], cwd: string, base: string | null): Promise<Record<string, number>> {
+  const counts = await fileChurn(files.map((f) => f.oldPath ?? f.path), cwd, base);
   return Object.fromEntries(files.map((f) => [f.path, counts[f.oldPath ?? f.path] ?? 0]));
 }
 
-export function analyzeDiff(diff: DiffResult, opts: AnalyzeOptions): ReviewScorecard {
+export async function analyzeDiff(diff: DiffResult, opts: AnalyzeOptions): Promise<ReviewScorecard> {
   const paths = diff.files.map((f) => f.path);
   const byPath = new Map(diff.files.map((file) => [file.path, { file, wsHunks: whitespaceOnlyHunks(file) }]));
   const moved = detectMovedBlocks(diff.files).filter((b) => !isReindent(b, byPath));
@@ -63,7 +63,7 @@ export function analyzeDiff(diff: DiffResult, opts: AnalyzeOptions): ReviewScore
     cwd: opts.cwd,
     snapshot,
     generated: linguistGenerated(paths, opts.cwd, opts.newRef),
-    churn: renamedChurn(diff.files, opts.cwd, opts.churnBase),
+    churn: await renamedChurn(diff.files, opts.cwd, opts.churnBase),
     moved,
     editedMoved: editedMovedLines(diff.files, moved),
     pairs: pairTests(diff.files),

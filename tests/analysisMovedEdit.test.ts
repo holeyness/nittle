@@ -9,14 +9,14 @@ const body = ["function total(a, b) {", "  const sum = a + b;", "  log(sum);", "
 const mark = (sign: string, lines: string[]) => lines.map((l) => `${sign}${l}`);
 
 describe("edited moved blocks", () => {
-  test("only the edited pair stays effective; verbatim moved lines are noise", () => {
+  test("only the edited pair stays effective; verbatim moved lines are noise", async () => {
     const cwd = mkdtempSync(join(tmpdir(), "moved-edit-"));
     try {
       const edited = body.map((l) => (l.includes("log(") ? "  log(sum, true);" : l));
       const diff = {
         files: [file("a.ts", [hunk(1, 1, mark("-", body))]), file("b.ts", [hunk(1, 1, mark("+", edited))])],
       };
-      const card = analyzeDiff(diff as never, { cwd, newRef: null, churnBase: null });
+      const card = await analyzeDiff(diff as never, { cwd, newRef: null, churnBase: null });
       expect(card.moved[0]?.edited).toBe(true);
       const a = card.files.find((f) => f.path === "a.ts")!;
       const b = card.files.find((f) => f.path === "b.ts")!;

@@ -99,14 +99,14 @@ describe("nittle show", () => {
     expect(loaded.meta?.commit?.baseShortHash).toBe(firstParent.slice(0, 7));
   });
 
-  it("scorecard churn counts history before the commit, not after it", () => {
-    const churnOf = (spec: string) => {
+  it("scorecard churn counts history before the commit, not after it", async () => {
+    const churnOf = async (spec: string) => {
       const loaded = loadReviewTarget(repo, spec);
-      const card = analyzeDiff(loaded.diff, { cwd: repo, newRef: loaded.newRef, churnBase: churnBaseFor(loaded.meta) });
+      const card = await analyzeDiff(loaded.diff, { cwd: repo, newRef: loaded.newRef, churnBase: churnBaseFor(loaded.meta) });
       return card.files.find((f) => f.path === "a.txt")?.churn;
     };
-    expect(churnOf(`${secondHash}^!`)).toBe(1); // only the root commit touched a.txt before it
-    expect(churnOf(`${rootHash}^!`)).toBe(0);
+    expect(await churnOf(`${secondHash}^!`)).toBe(1); // only the root commit touched a.txt before it
+    expect(await churnOf(`${rootHash}^!`)).toBe(0);
   });
 
   it("rejects an unknown commit", () => {
