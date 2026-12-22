@@ -23,6 +23,8 @@ function start(): Worker {
   started.onerror = () => {
     for (const job of pending.values()) job.reject(new Error("the highlight worker failed"));
     pending.clear();
+    started.terminate();
+    worker = null; // the next file tries again
   };
   return started;
 }
@@ -36,7 +38,7 @@ export function highlight<J extends HighlightJob>(job: J): Promise<HighlightResu
   warmHighlighter();
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve: resolve as (result: unknown) => void, reject });
     worker!.postMessage({ id, job });
+    pending.set(id, { resolve: resolve as (result: unknown) => void, reject });
   });
 }

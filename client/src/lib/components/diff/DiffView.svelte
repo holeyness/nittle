@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { getAppState } from "$lib/state/context";
   import { fileAnchorId } from "$lib/diff/tree";
   import { useOrderedFiles } from "$lib/state/orderedFiles.svelte";
   import { revealCursor } from "$lib/diff/revealCursor";
   import { FILE_LEVEL } from "$lib/state/cursorSteps";
+  import { syncRowWindows } from "$lib/diff/rowWindow.svelte";
   import FileSection from "./FileSection.svelte";
   import StaleComments from "../StaleComments.svelte";
 
@@ -35,6 +36,12 @@
       return active ? [active] : [];
     }
     return ordered.files;
+  });
+
+  // reordering files moves mounted rows without resizing anything
+  $effect(() => {
+    void files;
+    void tick().then(syncRowWindows);
   });
 </script>
 

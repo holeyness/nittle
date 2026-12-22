@@ -106,6 +106,12 @@ export function useKeymap(): Keymap {
 
   const onKeydown = (event: KeyboardEvent): void => {
     if (pickerKey(event)) return;
+    // the browser's own find only sees mounted rows, so Cmd+F searches the whole file instead
+    if (event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && event.key === "f" && !ui.activeOverlay && !app.lsp.viewer) {
+      event.preventDefault();
+      actions["search.file"]?.(null);
+      return;
+    }
     // the results lists and code-navigation panels own their plain keys (j, k, arrows, Enter);
     // Esc and Ctrl+o stay the keymap's
     if (event.key !== "Escape" && !event.ctrlKey && (event.target as HTMLElement | null)?.closest?.(OWN_KEYS_PANELS)) return;

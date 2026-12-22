@@ -60,6 +60,7 @@ Reviews live outside the repo in `~/.nittle/reviews/<id>/review.json`, and nittl
   - `⌥⌘←` / `⌥⌘→` (plus toolbar buttons & browser Back/Forward / trackpad swipe) — Back & Forward across `⌘`-click definition hops and external read-only files
   - Hover card includes clickable **Go to Definition** and **Find References** buttons
 - **Global repository search (`⌘⇧F`):** Toggle between **Changed files** and **Whole repo** (`git grep` at the reviewed revision); matches outside the diff open in the read-only viewer and participate in Back/Forward history.
+- **Same speed at any file size:** only rows near the viewport are mounted, in every layout. The browser's own find cannot see the rest, so `⌘F` opens the in-file search.
 - **GitHub PR review (`nittle pr [number|url]`):** Fetches `refs/pull/<N>/head` and the fresh remote base into `refs/nittle/pr-<N>{,-base}` without touching `HEAD` or your working tree, shows a clickable PR badge in the top bar, and populates the sidebar with the PR's commits.
 - **Local binary build & install:**
   ```sh

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from "svelte";
   import type { DiffFile, DiffLine, CommentTag } from "$types";
   import { getAppState } from "$lib/state/context";
   import { addDraftKey } from "$lib/state/draftKeys";
@@ -38,10 +37,6 @@
     hideHeaders: () => hideFullFileHeader,
     hasCursor: (row) => row.kind === "code" && cursorOnLine(here, row.line),
     isLine: (row, side, line) => row.kind === "code" && (side === "old" ? row.line.oldLine : row.line.newLine) === line,
-  });
-  $effect(() => {
-    void codeRows;
-    untrack(win.forgetUnmounted);
   });
 
   function render(line: DiffLine, marks: Map<DiffLine, CharRange>): string {

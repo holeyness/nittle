@@ -33,10 +33,6 @@
     isLine: (row, side, line) => row.kind === "code" && (side === "old" ? row.pair.left?.oldLine : row.pair.right?.newLine) === line,
   });
   $effect(() => {
-    void codeRows;
-    untrack(win.forgetUnmounted);
-  });
-  $effect(() => {
     requestedRatio = prefs.splitRatio;
   });
 </script>

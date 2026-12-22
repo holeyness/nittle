@@ -18,7 +18,8 @@ type Fetcher = (path: string, signal: AbortSignal) => Promise<InterdiffResponse>
 
 // loads one file's interdiff while enabled; keeps the last result visible during a refetch.
 export function createInterdiff(source: () => Source, fetcher: Fetcher = getInterdiff) {
-  let state = $state<InterdiffState>({ status: "idle" });
+  // raw: the file is posted to the highlight worker, which cannot take a proxy
+  let state = $state.raw<InterdiffState>({ status: "idle" });
 
   $effect(() => {
     const { path, enabled } = source();

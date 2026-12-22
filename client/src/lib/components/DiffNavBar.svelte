@@ -15,7 +15,6 @@
   import { IGNORE_WHITESPACE_OPTIONS, isIgnoreWhitespace } from "$lib/diff/whitespace";
   import { lineTop, syncRowWindows } from "$lib/diff/rowWindow.svelte";
   import { ROW_HEIGHT } from "$lib/diff/metrics";
-  import { selectedSearchText } from "$lib/keymap/selectionText";
   import { isEditable } from "$lib/keymap/editable";
   import type { DiffFile } from "$types";
 
@@ -33,6 +32,8 @@
 
   let activeBlockIdx = $state(0);
   let lastAutoScrolledKey = "";
+  let lastPath = "";
+  let lastReveal = 0;
 
   function scrollRowIntoView(path: string, block: ChangeBlock, behavior: ScrollBehavior): void {
     const pane = document.querySelector<HTMLElement>("[data-diff-pane]");
@@ -63,10 +64,14 @@
     if (key === lastAutoScrolledKey) return;
     lastAutoScrolledKey = key;
     activeBlockIdx = 0;
-    if (full && single && list.length > 0) {
-      const first = list[0]!;
-      void tick().then(() => scrollToBlock(file.path, first, false, "instant"));
-    }
+    const first = list[0];
+    void tick().then(() => {
+      // a search hit or definition may have opened this file: its line is where the reader wants to be
+      const broughtHere = file.path !== lastPath && cursor.revealSeq !== lastReveal && cursor.pos?.path === file.path;
+      lastPath = file.path;
+      lastReveal = cursor.revealSeq;
+      if (full && single && first && !broughtHere) scrollToBlock(file.path, first, false, "instant");
+    });
   });
 
   function selectFileByIndex(nextIdx: number, jumpTo: "first" | "last" = "first"): void {
@@ -195,18 +200,7 @@
       }
     }
 
-    if (lsp.viewer) return;
-
-    // the browser's own find only sees mounted rows, so Cmd+F searches the whole file instead
-    if (event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "f") {
-      event.preventDefault();
-      searchAll.close();
-      lsp.references.close();
-      search.start(activeFile?.path, selectedSearchText());
-      return;
-    }
-
-    if (isEditable(event.target)) return;
+    if (isEditable(event.target) || lsp.viewer) return;
 
     // PyCharm F7 / Shift+F7 for next/prev change
     if (event.key === "F7" && !event.metaKey && !event.ctrlKey && !event.altKey) {

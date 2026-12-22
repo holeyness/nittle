@@ -118,23 +118,29 @@ export function createRowWindow<T extends WindowRow>(options: RowWindowOptions<T
 
   function read(): void {
     if (!node || !origin || !pane) return;
-    const top = pane.getBoundingClientRect().top - origin.getBoundingClientRect().top;
-    view = { top, bottom: top + pane.clientHeight };
     // dropping rows out of a live text selection would drop them from what gets copied
     held = selectingText(node) ? [start, end] : null;
+    const top = pane.getBoundingClientRect().top - origin.getBoundingClientRect().top;
+    view = { top, bottom: top + pane.clientHeight };
   }
 
+  // heights of unmounted rows are kept even when the text or width changed: an old height is a
+  // better guess than one line, and a row is measured again whenever it mounts.
   function remeasure(targets: Iterable<Element>): void {
     const next = new Map(measured);
+    let wrapped = false;
     for (const target of targets) {
       const key = keyOf.get(target);
       const group = key === undefined ? undefined : elements.get(key);
-      if (key !== undefined && group) next.set(key, Math.max(...[...group].map((el) => el.offsetHeight)));
+      if (key === undefined || !group) continue;
+      next.set(key, Math.max(...[...group].map((el) => el.offsetHeight)));
+      wrapped ||= !target.classList.contains("comment-box");
     }
     if ([...next].every(([key, height]) => measured.get(key) === height)) return;
-    // keep the line at the top of the viewport where it is when something above it changes height
+    // hold the reader's place. a comment grows downward from its line, so the top row stays put; code
+    // rows are first measured after a jump, which lands its target in the middle.
     const inside = view.top > 0 && view.top < offsets[offsets.length - 1]!;
-    const anchor = indexAt(view.top);
+    const anchor = indexAt(wrapped ? (view.top + view.bottom) / 2 : view.top);
     const before = offsets[anchor]!;
     measured = next;
     flushSync();
@@ -149,27 +155,17 @@ export function createRowWindow<T extends WindowRow>(options: RowWindowOptions<T
   // a resize observer runs after layout and before paint, so both sides change height in one frame
   const sizes = new ResizeObserver((entries) => remeasure(entries.map((entry) => entry.target)));
 
-  // heights of unmounted rows are stale once the text or the width they wrapped at changes
-  function forgetUnmounted(): void {
-    measured = new Map([...measured].filter(([key]) => elements.has(key)));
-  }
-
   const attach: Action<HTMLElement, string> = (el, path) => {
     node = el;
     const top = (origin = el.querySelector<HTMLElement>("[data-rows]") ?? el);
     pane = el.closest<HTMLElement>("[data-diff-pane]");
     if (!pane) return;
     const scroller = pane;
-    let width = top.clientWidth;
-    const resized = new ResizeObserver(() => {
-      if (top.clientWidth !== width) {
-        width = top.clientWidth;
-        forgetUnmounted();
-      }
-      read();
-    });
+    const resized = new ResizeObserver(read);
     resized.observe(scroller);
-    resized.observe(top);
+    // a file above this one collapsing moves these rows without a scroll or a resize of their own
+    const files = el.closest("[data-file-sections]");
+    if (files) resized.observe(files);
     scroller.addEventListener("scroll", read, { passive: true });
     const entry: Registered = {
       topOf(side, line) {
@@ -204,6 +200,11 @@ export function createRowWindow<T extends WindowRow>(options: RowWindowOptions<T
         const group = elements.get(key);
         group?.delete(el);
         if (group?.size === 0) elements.delete(key);
+        // the row may have been as tall as the side that just left
+        for (const rest of group ?? []) {
+          sizes.unobserve(rest);
+          sizes.observe(rest);
+        }
       }
       key = next;
       if (next === null) return;
@@ -226,7 +227,6 @@ export function createRowWindow<T extends WindowRow>(options: RowWindowOptions<T
     },
     // both panes give a row the taller side's height
     heightOf: (row: T): number => heightOf(row, measured, options.wrap(), options.hideHeaders()),
-    forgetUnmounted,
     attach,
     measure,
   };
