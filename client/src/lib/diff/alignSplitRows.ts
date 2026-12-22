@@ -6,10 +6,13 @@ function setPaneScrollWidths(panes: HTMLElement[]): void {
   for (const pane of panes) {
     pane.style.removeProperty("--split-code-width");
   }
-  const widths = panes.map((pane) => pane.scrollWidth);
+  const widths = panes.map((pane) => {
+    const width = pane.scrollWidth;
+    return width > pane.clientWidth ? width : 0;
+  });
   panes.forEach((pane, index) => {
     // short rows must span the full scroll width so their sticky gutters cannot scroll away.
-    pane.style.setProperty("--split-code-width", `${widths[index]}px`);
+    if (widths[index]) pane.style.setProperty("--split-code-width", `${widths[index]}px`);
   });
 }
 

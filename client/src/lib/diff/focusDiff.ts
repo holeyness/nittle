@@ -10,5 +10,9 @@ export function revealInDiff(el: HTMLElement): void {
   const pane = el.closest("[data-diff-pane]") ?? document.querySelector("[data-diff-pane]");
   const bounds = pane?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
   const box = el.getBoundingClientRect();
-  if (box.top < bounds.top + EDGE_MARGIN_PX || box.bottom > bounds.bottom) el.scrollIntoView?.({ block: "center" }); // absent in jsdom
+  const top = box.top - bounds.top - EDGE_MARGIN_PX;
+  const delta = Math.min(top, Math.max(0, box.bottom - bounds.bottom));
+  if (!delta) return;
+  if (pane) pane.scrollTop += delta;
+  else el.scrollIntoView?.({ block: "nearest" });
 }

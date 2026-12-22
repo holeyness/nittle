@@ -135,16 +135,12 @@ test("split range dragging, wheel edges, cancellation and saved divider width", 
   const { server, url } = startPreview(fixture);
   try {
     await gotoApp(page, await url);
-    await page.getByRole("button", { name: "Side-by-side view", exact: true }).click();
     const old = page.getByRole("region", { name: "Old version of long.ts", exact: true });
     const fresh = page.getByRole("region", { name: "New version of long.ts", exact: true });
     const divider = page.getByRole("separator", { name: "Old version pane width" });
-    const start = await page.getByRole("button", { name: "Select new line 2", exact: true }).boundingBox();
-    const finish = await page.getByRole("button", { name: "Select new line 4", exact: true }).boundingBox();
-    await page.mouse.move(start!.x + 5, start!.y + 5);
-    await page.mouse.down();
-    await page.mouse.move(finish!.x + 5, finish!.y + 5);
-    await page.mouse.up();
+    const start = page.getByRole("button", { name: "Select new line 2", exact: true });
+    const finish = page.getByRole("button", { name: "Select new line 4", exact: true });
+    await start.dragTo(finish);
     await expect(fresh.locator(".range-selected")).toHaveCount(3);
     await expect(old.locator(".range-selected")).toHaveCount(0);
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
