@@ -1,12 +1,15 @@
 // definition, hover, document sync, error mapping and position conversion over the http routes,
 // against the scriptable fake language server.
 
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, spyOn, test } from "bun:test";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LspPool } from "../src/core/lsp/pool";
 import { fakePool, scriptFake, tempDir } from "./helpers/fakeLspPool";
 import { diffFile, fileUri, gitRepo, stage, startHarness, writeFiles, type Harness } from "./helpers/lspHttp";
+
+// a fresh fake server costs the 2s progress grace, and some tests pay it more than once
+setDefaultTimeout(15_000);
 
 const harnesses: Harness[] = [];
 const pools: LspPool[] = [];

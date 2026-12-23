@@ -1,6 +1,6 @@
 // races, sync cost, file reads and authorization: the review-round fixes for the lsp routes.
 
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LspPool } from "../src/core/lsp/pool";
@@ -8,6 +8,9 @@ import { MAX_RETAINED_TEXT_BYTES, MAX_TARGET_FILE_BYTES, readRegularFile, readRe
 import { MAX_OPEN_DOCUMENTS } from "../src/server/lspSync";
 import { fakePool, scriptFake, tempDir } from "./helpers/fakeLspPool";
 import { diffFile, fileUri, gitRepo, startHarness, writeFiles, type Harness } from "./helpers/lspHttp";
+
+// a fresh fake server costs the 2s progress grace, and some tests pay it more than once
+setDefaultTimeout(15_000);
 
 const harnesses: Harness[] = [];
 const pools: LspPool[] = [];

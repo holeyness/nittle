@@ -66,8 +66,8 @@ beforeAll(() => {
   write("uni.txt", "plain\nnaïve \u{1F600}\u{1F600} needle \u{1F600}\n");
   write("added.txt", "brand new needle\n");
   write("big.txt", "needle\n".repeat(450_000)); // over the per-file cap
-  // 100k-char lines; (a|a)*$ burns about a second on each in JavaScriptCore, so four files outlast the 2s budget
-  for (const n of [1, 2, 3, 4]) write(`longline${n}.txt`, `${"a".repeat(3000)}!${"a".repeat(97_000)}\n`);
+  // 100k-char lines; (a|a)*$ burns 0.5-1s on each in JavaScriptCore, so sixteen files outlast the 2s budget
+  for (let n = 1; n <= 16; n++) write(`longline${n}.txt`, `${"a".repeat(3000)}!${"a".repeat(97_000)}\n`);
   mkdirSync(join(repo, "sub"));
   write("sub/deep.txt", "deep needle\n");
   git("add", "-N", "sub/deep.txt");
