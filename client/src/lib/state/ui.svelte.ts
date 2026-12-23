@@ -105,7 +105,7 @@ export function createUiStore() {
       drawerOpen = false;
     },
     // mark a file active without asking the pane to scroll (the line cursor moved there).
-    followFile(path: string): void {
+    followFile(path: string | null): void {
       activeFile = path;
     },
     openDrawer(): void {

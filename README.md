@@ -52,7 +52,7 @@ Reviews live outside the repo in `~/.nittle/reviews/<id>/review.json`, and nittl
 
 ## Fork additions (`holeyness/nittle`)
 
-- **Full-file side-by-side by default:** Opens in full-file + side-by-side + single-file mode (auto-scrolling to the first change in each file), with toolbar toggles for **Full file / Hunks only**, **Side-by-side / Unified**, and **Single file / All files**.
+- **Full-file side-by-side by default:** Opens in full-file + side-by-side + single-file mode (auto-scrolling to the first change in each file), with toolbar toggles for **Full file / Hunks only**, **Side-by-side / Unified**, **Single file / All files**, and **Tests shown / Tests hidden** (`T`).
 - **Commits & Stack sidebar (50/50 split):** Auto-detects stacked branches (`merge-base(HEAD, default)..HEAD`) with one-click three-dot slice pills, plus click (single commit), `⇧`-click (contiguous combined range), and `⌘`-click (multi-commit / 2-commit comparison) live in the same tab.
 - **Mouse-first toolbar & PyCharm-style shortcuts:**
   - `⌥←` / `⌥→` — Previous / Next file
@@ -146,6 +146,7 @@ Press `?` in the UI for this list at any time; it is generated from the same key
 | key | action |
 | --- | --- |
 | `m` | File list: tree / review order |
+| `T` | Hide / show test files |
 | `t` | Light / dark theme |
 | `s` | Side-by-side / unified |
 | `w` | Wrap long lines |

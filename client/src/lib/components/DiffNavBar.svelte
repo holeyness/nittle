@@ -8,6 +8,7 @@
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import Columns2 from "@lucide/svelte/icons/columns-2";
   import FileCode from "@lucide/svelte/icons/file-code";
+  import FlaskConical from "@lucide/svelte/icons/flask-conical";
   import Rows3 from "@lucide/svelte/icons/rows-3";
   import { getAppState } from "$lib/state/context";
   import { useOrderedFiles } from "$lib/state/orderedFiles.svelte";
@@ -18,7 +19,7 @@
   import { isEditable } from "$lib/keymap/editable";
   import type { DiffFile } from "$types";
 
-  const { diff, ui, prefs, cursor, lsp, search, searchAll } = getAppState();
+  const { diff, ui, prefs, cursor, lsp, search, searchAll, analysis } = getAppState();
   const ordered = useOrderedFiles();
 
   const files = $derived(ordered.files);
@@ -345,6 +346,18 @@
         {/each}
       </select>
     </label>
+    {#if analysis.scorecard}
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 rounded border px-2 py-1 font-medium {prefs.hideTests ? 'border-accent/50 bg-accent/10 text-accent' : 'border-border bg-surface-2 text-muted hover:text-text'}"
+        aria-pressed={prefs.hideTests}
+        title="Hide or show test files (T)"
+        onclick={() => prefs.toggleHideTests()}
+      >
+        <FlaskConical size={13} />
+        <span>{prefs.hideTests ? "Tests hidden" : "Tests shown"}</span>
+      </button>
+    {/if}
     <button
       type="button"
       class="inline-flex items-center gap-1 rounded border px-2 py-1 font-medium {prefs.fullFile ? 'border-accent/50 bg-accent/10 text-accent' : 'border-border bg-surface-2 text-muted hover:text-text'}"

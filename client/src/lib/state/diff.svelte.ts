@@ -16,6 +16,7 @@ type Deps = {
   switchTarget?: (spec: string, opts?: DiffRequestOpts, signal?: AbortSignal) => Promise<DiffResult>;
   full?: () => boolean;
   ignoreWhitespace?: () => IgnoreWhitespace;
+  hidden?: (path: string) => boolean;
 };
 
 const isAbort = (err: unknown): boolean =>
@@ -36,9 +37,11 @@ export function createDiffStore(deps: Deps = { getDiff, switchTarget: switchTarg
   const ready = $derived(state.status === "ready" ? state.diff : undefined);
   // sidebar tree order, so the diff pane and j/k walk files the way the tree lists them.
   const ordered = $derived<DiffFile[]>(treeOrder(ready?.files ?? []));
-  const files = $derived<DiffFile[]>(
+  const allFiles = $derived<DiffFile[]>(
     applyWhitespacePolicy(ordered, deps.ignoreWhitespace?.() ?? "none", !(deps.full?.() ?? false)),
   );
+  const files = $derived<DiffFile[]>(allFiles.filter((file) => !deps.hidden?.(file.path)));
+  const hiddenFiles = $derived<DiffFile[]>(allFiles.filter((file) => deps.hidden?.(file.path)));
   const ref = $derived<string>(ready?.ref ?? "");
   const meta = $derived<DiffMeta | undefined>(ready?.meta);
 
@@ -59,6 +62,9 @@ export function createDiffStore(deps: Deps = { getDiff, switchTarget: switchTarg
     },
     get files(): DiffFile[] {
       return files;
+    },
+    get hiddenFiles(): DiffFile[] {
+      return hiddenFiles;
     },
     get ref(): string {
       return ref;

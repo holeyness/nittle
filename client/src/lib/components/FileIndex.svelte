@@ -90,7 +90,7 @@
 
     <div class="relative min-h-0 flex-1 overflow-auto pb-2">
       {#if shown.length === 0}
-        <div class="px-3 py-4 text-sm text-dim">No files match “{filter}”</div>
+        <div class="px-3 py-4 text-sm text-dim">{diff.hiddenFiles.length && !filter.trim() ? "No files outside tests" : `No files match “${filter}”`}</div>
       {:else if reviewMode}
         {#each reviewGroups as group (group.id)}
           <div class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-dim" data-review-group>{group.label}</div>

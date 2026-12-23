@@ -75,6 +75,7 @@ export function createPrefsStore(deps: PrefsDeps = {}) {
   let splitRatio = $state(clampSplitRatio(resolveNumber(storage, "split-ratio", DEFAULT_SPLIT_RATIO)));
   let wrap = $state(resolveBool(storage, "wrap", false));
   let fullFile = $state(resolveBool(storage, "full-file", true));
+  let hideTests = $state(resolveBool(storage, "hide-tests", false));
   let commitsOpen = $state(resolveBool(storage, "commits-open", true));
   const savedWhitespace = readMigrated(storage, "ignore-whitespace");
   let ignoreWhitespace = $state<IgnoreWhitespace>(isIgnoreWhitespace(savedWhitespace) ? savedWhitespace : "none");
@@ -112,6 +113,11 @@ export function createPrefsStore(deps: PrefsDeps = {}) {
     writeKey(storage, "full-file", String(next));
   }
 
+  function setHideTests(next: boolean): void {
+    hideTests = next;
+    writeKey(storage, "hide-tests", String(next));
+  }
+
   function setCommitsOpen(next: boolean): void {
     commitsOpen = next;
     writeKey(storage, "commits-open", String(next));
@@ -147,6 +153,9 @@ export function createPrefsStore(deps: PrefsDeps = {}) {
     get fullFile(): boolean {
       return fullFile;
     },
+    get hideTests(): boolean {
+      return hideTests;
+    },
     get commitsOpen(): boolean {
       return commitsOpen;
     },
@@ -175,6 +184,10 @@ export function createPrefsStore(deps: PrefsDeps = {}) {
     setFullFile,
     toggleFullFile(): void {
       setFullFile(!fullFile);
+    },
+    setHideTests,
+    toggleHideTests(): void {
+      setHideTests(!hideTests);
     },
     setCommitsOpen,
     toggleCommitsOpen(): void {

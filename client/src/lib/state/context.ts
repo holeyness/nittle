@@ -1,5 +1,5 @@
 import { getContext, setContext } from "svelte";
-import type { DiffResult } from "$types";
+import type { DiffResult, SearchHit } from "$types";
 import { createPrefsStore, type PrefsStore } from "./prefs.svelte";
 import { createUiStore, type UiStore } from "./ui.svelte";
 import { createDiffStore, type DiffStore } from "./diff.svelte";
@@ -13,6 +13,7 @@ import { createAnalysisStore, type AnalysisStore } from "./analysis.svelte";
 import { createCursorStore, type CursorStore } from "./cursor.svelte";
 import { createCommentFocus, type CommentFocus } from "./commentFocus.svelte";
 import { visibleCursor } from "./commentsAtCursor";
+import { showIfHidden } from "./showIfHidden";
 import { createFilePicker, type FilePicker } from "./filePicker.svelte";
 import { createSearchAllStore, type SearchAllStore } from "./searchAll.svelte";
 import { createSearchStore, type SearchStore } from "./search.svelte";
@@ -53,11 +54,13 @@ function reviewIdFromUrl(): string | undefined {
 export function createAppState(reviewId = reviewIdFromUrl()): AppState {
   const prefs = createPrefsStore();
   const ui = createUiStore();
+  const analysis = createAnalysisStore();
   const diff = createDiffStore({
     getDiff,
     switchTarget,
     full: () => prefs.fullFile,
     ignoreWhitespace: () => prefs.ignoreWhitespace,
+    hidden: (path) => prefs.hideTests && analysis.fileFor(path)?.isTest === true,
   });
   const review = createReviewStore(undefined, reviewId);
   const currentDiff = (): DiffResult | null => {
@@ -67,14 +70,18 @@ export function createAppState(reviewId = reviewIdFromUrl()): AppState {
   const comments = createCommentsStore(review, currentDiff);
   const drafts = createDraftsStore();
   ui.setAddExtendedHandler((from, to) => drafts.move(addDraftKey(from), addDraftKey(to)));
-  const analysis = createAnalysisStore();
   const cursor = createCursorStore({
     files: () => (prefs.fileOrder === "review" ? reviewOrder(diff.files, analysis.scorecard) : diff.files),
     defaultSplit: (file) => prefs.split && canOverrideFileSplit(file, diff.meta?.mode),
     activePath: () => ui.activeFile,
     follow: (path) => ui.followFile(path),
+    unhide: (path) => showIfHidden({ diff, prefs }, { path, side: "new" }),
     open: (path) => ui.requestOpen(path),
   });
+  const goToHit = (hit: SearchHit): void => {
+    showIfHidden({ diff, prefs }, hit);
+    cursor.goToHit(hit);
+  };
   const search = createSearchStore({
     file: (path) => diff.files.find((file) => file.path === path),
     cursorPos: () => cursor.pos,
@@ -82,7 +89,7 @@ export function createAppState(reviewId = reviewIdFromUrl()): AppState {
   });
   const lsp = createLspStore({
     files: () => diff.files,
-    goToHit: cursor.goToHit,
+    goToHit,
     markJump: () => cursor.markJump(undefined),
     placeCursor: (hit) => void cursor.placeAt(hit.path, hit.side, hit.line),
     currentDiffPos: () => {
@@ -102,7 +109,7 @@ export function createAppState(reviewId = reviewIdFromUrl()): AppState {
         lsp.jump({ path: hit.path, absolutePath: hit.path, inRepo: true, side: hit.side, line: hit.line, character: hit.ranges[0]?.[0] ?? 0 });
       } else {
         lsp.closeViewer();
-        cursor.goToHit(hit);
+        goToHit(hit);
       }
     },
   });

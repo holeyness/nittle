@@ -148,6 +148,7 @@ Needs a language server for the file's language. Keys act on the word the pointe
 | `w` | wrap long lines | |
 | `o` | single-file / all files | the default is all files |
 | `m` | file list: tree / review order | |
+| `T` | hide / show test files | |
 | `t` | light / dark theme | |
 | `r` | re-run the diff | |
 | `Shift+wheel` | scroll one side-by-side pane horizontally | |

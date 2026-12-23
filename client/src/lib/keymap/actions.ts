@@ -85,6 +85,9 @@ export function createActions({ app, currentPath, halfPageRows }: ActionEnv): Pa
       if (analysis.scorecard) ui.toggleOverlay("scorecard");
     },
     "view.order": () => prefs.setFileOrder(prefs.fileOrder === "review" ? "tree" : "review"),
+    "view.tests": () => {
+      if (analysis.scorecard) prefs.toggleHideTests();
+    },
     "view.theme": () => prefs.toggleTheme(),
     "view.split": () => prefs.toggleSplit(),
     "view.wrap": () => prefs.toggleWrap(),

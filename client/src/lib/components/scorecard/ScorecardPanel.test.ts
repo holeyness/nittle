@@ -95,3 +95,66 @@ describe("scorecard ui", () => {
     expect(within(nav).getByText("test")).toBeInTheDocument();
   });
 });
+
+describe("hiding tests", () => {
+  const [source, test] = scorecard.files as [FileAnalysis, FileAnalysis];
+  const activeRow = (): Element | null => document.querySelector('nav button[aria-current="true"]');
+
+  async function openTest(files = [source, { ...test, churn: 2 }]): Promise<void> {
+    stubApi({ ...scorecard, files });
+    render(App);
+    await screen.findByRole("button", { name: /review scorecard/i });
+    await fireEvent.click(within(screen.getByRole("navigation", { name: "Changed files" })).getByRole("button", { name: /b\.ts/ }));
+  }
+
+  async function openHiddenTest(): Promise<void> {
+    await openTest();
+    await fireEvent.keyDown(window, { key: "T" });
+  }
+
+  it("moves off the open test when it is hidden", async () => {
+    await openHiddenTest();
+    await waitFor(() => expect(activeRow()).toHaveTextContent("a.ts"));
+    expect(within(screen.getByRole("navigation", { name: "Changed files" })).queryByText("b.ts")).toBeNull();
+  });
+
+  it("shows tests again when a scorecard entry leads to one", async () => {
+    await openHiddenTest();
+    await fireEvent.click(screen.getByRole("button", { name: /review scorecard/i }));
+    const dialog = await screen.findByRole("dialog", { name: "Review scorecard" });
+    await fireEvent.click(within(dialog).getByRole("button", { name: /b\.ts/ }));
+    await waitFor(() => expect(activeRow()).toHaveTextContent("b.ts"));
+  });
+
+  it("shows tests again when jumping back to one", async () => {
+    await openTest();
+    await fireEvent.keyDown(window, { key: "K" });
+    await waitFor(() => expect(activeRow()).toHaveTextContent("a.ts"));
+    await fireEvent.keyDown(window, { key: "T" });
+    await fireEvent.keyDown(window, { key: "o", ctrlKey: true });
+    await waitFor(() => expect(activeRow()).toHaveTextContent("b.ts"));
+  });
+
+  it("cannot mark a hidden file viewed when every file is a test", async () => {
+    await openTest([{ ...source, isTest: true }, test]);
+    await fireEvent.keyDown(window, { key: "T" });
+    await screen.findByText("No changes outside tests.");
+    await fireEvent.keyDown(window, { key: "v" });
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).not.toContain("/api/viewed");
+  });
+
+  it("closes the in-file search of a test it hides", async () => {
+    await openTest();
+    await fireEvent.keyDown(window, { key: "/" });
+    await screen.findByLabelText("Search this file");
+    await fireEvent.click(screen.getByRole("button", { name: "Tests shown" }));
+    await waitFor(() => expect(screen.queryByLabelText("Search this file")).toBeNull());
+  });
+
+  it("is not offered when files cannot be classified", async () => {
+    stubApi(null);
+    render(App);
+    await screen.findByText(/2 files\b/);
+    expect(screen.queryByRole("button", { name: "Tests shown" })).toBeNull();
+  });
+});

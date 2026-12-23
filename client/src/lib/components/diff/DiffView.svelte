@@ -46,7 +46,7 @@
 </script>
 
 {#if diff.files.length === 0}
-  <div class="grid h-full place-items-center p-6 text-sm text-muted">No changes in this diff.</div>
+  <div class="grid h-full place-items-center p-6 text-sm text-muted">{diff.hiddenFiles.length ? "No changes outside tests." : "No changes in this diff."}</div>
 {:else}
   <div data-file-sections class="p-4">
     <StaleComments />

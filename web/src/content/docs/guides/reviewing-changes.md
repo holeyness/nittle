@@ -55,6 +55,8 @@ $ nittle show nosuchrev
 
 The sidebar lists every changed file. Type in the Filter files… box to narrow it by path. The Tree / Review order toggle under it (or `m`) switches between the folder tree and the review order described in the [review scorecard](/guides/review-scorecard/#review-order) guide.
 
+Press `T`, or click Tests shown in the toolbar, to hide the files marked with a `test` chip. They leave the sidebar, the diff and the file counts until you press `T` again. Comments on them stay in your feedback. Following a search hit, a moved-code link or a scorecard entry into a hidden test, or jumping back to one, shows tests again.
+
 Every changed file shows on one scrolling page by default. Press `o` to switch to single-file view, which shows only the file you pick in the sidebar. Press `o` again to go back.
 
 Each tree row has a check mark on its right. Click it, or press `v` on the cursor's file, to mark that file viewed. The counter above the tree shows how many you've cleared, for example `3/12 viewed`.

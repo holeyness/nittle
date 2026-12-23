@@ -2,11 +2,12 @@
   import type { ReviewScorecard } from "$types";
   import Modal from "../Modal.svelte";
   import { getAppState } from "$lib/state/context";
+  import { showIfHidden } from "$lib/state/showIfHidden";
   import CategoryRow from "./CategoryRow.svelte";
   import FileSignals from "./FileSignals.svelte";
 
   let { scorecard }: { scorecard: ReviewScorecard } = $props();
-  const { ui } = getAppState();
+  const { ui, diff, prefs } = getAppState();
 
   const { totals } = $derived(scorecard);
   const header = $derived(
@@ -17,6 +18,7 @@
   const quiet = $derived(scorecard.files.length - withSignals.length);
 
   function pick(path: string): void {
+    showIfHidden({ diff, prefs }, { path, side: "new" });
     ui.selectFile(path);
     ui.closeOverlay();
   }

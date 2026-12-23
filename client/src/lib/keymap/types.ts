@@ -13,7 +13,7 @@ export type ActionId =
   | "comment.edit" | "comment.delete" | "comment.undo" | "comment.resolve" | "comment.copy" | "comment.next" | "comment.prev"
   | "search.file" | "search.next" | "search.prev" | "search.all"
   | "review.viewed" | "review.preview" | "review.scorecard"
-  | "view.order" | "view.theme" | "view.split" | "view.wrap" | "view.files" | "view.refresh"
+  | "view.order" | "view.tests" | "view.theme" | "view.split" | "view.wrap" | "view.files" | "view.refresh"
   | "help.keys" | "escape"
   | "code.definition" | "code.typeDefinition" | "code.hover" | "code.references" | "code.symbols" | "code.workspaceSymbols";
 

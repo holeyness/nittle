@@ -20,6 +20,7 @@ export interface CursorDeps {
   defaultSplit: (file: DiffFile) => boolean; // before the file body reports what it shows
   activePath: () => string | null;
   follow: (path: string) => void;
+  unhide?: (path: string) => void; // list a file the reader hid, before going back to it
   open?: (path: string) => void; // expand, load or un-preview a file so its lines can be rested on
 }
 
@@ -126,6 +127,7 @@ export function createCursorStore(deps: CursorDeps) {
     const target = taken.target;
     if (!target) return;
     history = taken.history;
+    deps.unhide?.(target.path);
     // restore the side the jump was recorded on before resolving it
     if (snapshot().views.find((v) => v.file.path === target.path)?.split) pref = target.side;
     const { views, index } = snapshot();
