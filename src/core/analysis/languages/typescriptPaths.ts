@@ -3,7 +3,7 @@
 import type { FileNoise } from "../../../types";
 import type { Snapshot } from "../snapshot";
 import type { ReviewGroupKey } from "./adapter";
-import { ancestorDirs, baseName, ROOT_GROUP, segmentsOf, stemOf } from "./flagHelpers";
+import { ancestorDirs, baseName, isInTestFolder, ROOT_GROUP, segmentsOf, stemOf } from "./flagHelpers";
 
 const CODE_FILE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|svelte|vue)$/i;
 const GENERATED_FILE = /\.(generated|gen)\.[^.]+$/i;
@@ -18,7 +18,7 @@ export const matchesTypescript = (path: string): boolean =>
 export const typescriptNoise = (path: string): FileNoise | null => (GENERATED_FILE.test(baseName(path)) ? "generated" : null);
 
 export const isTypescriptTest = (path: string): boolean =>
-  TEST_FILE.test(baseName(path)) || segmentsOf(path).slice(0, -1).includes("__tests__");
+  TEST_FILE.test(baseName(path)) || isInTestFolder(path);
 
 export const typescriptSubject = (path: string): string => stemOf(baseName(path)).replace(TEST_MARKER, "").toLowerCase();
 

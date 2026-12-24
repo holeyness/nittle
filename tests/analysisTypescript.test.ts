@@ -22,6 +22,14 @@ describe("typescript adapter paths", () => {
     expect(ts.noise("src/api.ts")).toBeNull();
   });
 
+  it("recognizes helpers in test directories by whole path segment", () => {
+    for (const p of ["clients/pi/test/host.js", "tests/helpers/a.ts", "src/spec/a.js", "src/Specs/a.ts"]) {
+      expect(ts.isTest(p)).toBe(true);
+    }
+    expect(ts.isTest("clients/pi/test-utils/host.js")).toBe(false);
+    expect(ts.isTest("src/test.ts")).toBe(false);
+  });
+
   it("detects tests and pairs with the subject", () => {
     for (const p of ["src/a.test.ts", "src/a.spec.tsx", "e2e/a.pw.ts", "src/__tests__/a.ts"]) expect(ts.isTest(p)).toBe(true);
     expect(ts.isTest("src/a.ts")).toBe(false);

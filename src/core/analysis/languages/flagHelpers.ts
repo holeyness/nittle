@@ -5,6 +5,9 @@ import type { ChangeFlag, DiffFile } from "../../../types";
 import type { ReviewGroupKey } from "./adapter";
 
 export const ROOT_GROUP = "(root)";
+const TEST_FOLDERS = new Set(["test", "tests", "spec", "specs", "__tests__"]);
+
+export const isInTestFolder = (path: string): boolean => dirSegments(path).some((s) => TEST_FOLDERS.has(s.toLowerCase()));
 
 // true when `dir` (absolute) is root or sits under it
 export const isInside = (root: string, dir: string): boolean => {
